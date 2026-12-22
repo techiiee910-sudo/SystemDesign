@@ -16,7 +16,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { ALL_LESSONS } from '../data/lessons'
-import { useLabStore, type ActiveSection } from '../store/useLabStore'
+import { useLabStore } from '../store/useLabStore'
 
 interface NavbarProps {
   onOpenSearch: () => void
@@ -34,6 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     setLanguage,
     activeSection,
     setActiveSection,
+    setMobileLessonsOpen,
     streakDays,
     progress,
     userName,
@@ -43,7 +44,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const completedCount = ALL_LESSONS.filter((l) => progress[l.id]?.completed).length
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
   const [demoName, setDemoName] = useState('Neeli Ganesh')
@@ -69,7 +69,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     : 'lessons'
 
   const handleTopNav = (tab: TopNavTab) => {
-    setMobileMenuOpen(false)
     if (tab === 'lab') setActiveSection('lab')
     else if (tab === 'guides') setActiveSection('guides')
     else if (tab === 'faq') setActiveSection('faq')
@@ -81,9 +80,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <div className="lg:sticky lg:top-0 lg:z-40 bg-[var(--bg-main)]">
-        {/* 1. TOP HEADER – Sticky on Mobile & Desktop */}
-        <header className="sticky top-0 z-40 lg:static h-[56px] sm:h-[60px] border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]/95 backdrop-blur-md">
-          <div className="flex h-full items-center justify-between gap-2 px-3 sm:px-5">
+        {/* 1. TOP HEADER – Clean Mobile Two-Tier Nav + Desktop Header */}
+        <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]/95 backdrop-blur-md">
+          <div className="flex h-[52px] sm:h-[58px] items-center justify-between gap-2 px-3 sm:px-5">
             {/* Left: Brand Logo */}
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -93,12 +92,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#231F18] border border-[#63532B] shadow-[0_0_12px_rgba(231,200,110,0.28)]">
                   <img
-                    src="https://ik.imagekit.io/w3msiyg469/Glowing%20S%20Play%20Tech%20Icon.png"
+                    src="https://ik.imagekit.io/w3msiyg469/System_Design_Visualized_Logo_LightYellow.jpg"
                     alt="System Design Visualized logo"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <span className="truncate font-display text-[14px] font-bold tracking-tight text-[var(--text-main)] sm:text-base">
+                <span className="hidden sm:inline truncate font-display text-[15px] font-bold tracking-tight text-[var(--text-main)] sm:text-base">
                   System Design Visualized
                 </span>
               </button>
@@ -163,8 +162,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </nav>
 
-            {/* Right: Mobile Search/Theme quick buttons + Desktop Progress/Pricing/Sign-in */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Right: Progress (md+) + Pricing + Learner Profile */}
+            <div className="flex items-center gap-2.5 shrink-0">
               <div
                 className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 font-mono-code text-[11px] font-semibold text-[var(--accent-light)]"
                 title="Completed lessons & streak"
@@ -178,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleTopNav('pricing')}
-                className={`hidden lg:inline-block text-[13px] font-medium transition cursor-pointer ${
+                className={`text-[13px] font-medium transition cursor-pointer ${
                   activeSection === 'pricing'
                     ? 'text-[var(--accent-light)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
@@ -188,7 +187,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {userName ? (
-                <div className="hidden sm:flex items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[13px]">
+                <div className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[12.5px]">
                   <span className="h-2 w-2 rounded-full bg-[var(--signal-success)]" />
                   <span className="max-w-[96px] truncate font-medium text-[var(--text-main)]">
                     {userName.split(' ')[0]}
@@ -206,160 +205,114 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="hidden sm:inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] transition hover:border-[var(--accent-primary)] cursor-pointer"
+                  className="inline-flex items-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] transition hover:border-[var(--accent-primary)] cursor-pointer"
                 >
                   Learner Profile
                 </button>
               )}
-
-              {/* Quick Mobile Controls: Search + 1-Tap Language + Theme + Menu */}
-              <button
-                type="button"
-                onClick={onOpenSearch}
-                className="flex md:hidden h-8.5 w-8.5 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
-                aria-label="Search lessons"
-              >
-                <Search className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setLanguage(language === 'en' ? 'tenglish' : 'en')}
-                className="flex md:hidden h-8.5 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 font-mono-code text-[11px] font-semibold text-[var(--accent-light)] hover:border-[var(--accent-primary)] cursor-pointer"
-                aria-label="Toggle language"
-                title="Switch EN / Tenglish"
-              >
-                {language === 'en' ? 'EN' : 'TE'}
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="flex md:hidden h-8.5 w-8.5 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
-                aria-label="Toggle theme"
-              >
-                {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                className="flex lg:hidden h-8.5 w-8.5 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent-primary)] cursor-pointer"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-              </button>
             </div>
           </div>
 
-          {/* Mobile Slide-Down Menu Drawer (Docked right under sticky top header) */}
-          {mobileMenuOpen && (
-            <div className="lg:hidden border-t border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3.5 py-3.5 shadow-2xl space-y-3">
-              <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs">
-                <span className="flex items-center gap-1.5 font-mono-code font-semibold text-[var(--accent-light)]">
-                  <Flame className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                  Progress: {completedCount}/30 lessons
-                </span>
-                <span className="font-mono-code text-[var(--text-secondary)]">
-                  {streakDays}d streak
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    ['lab', 'Interactive Lab'],
-                    ['lessons', '30 Lessons'],
-                    ['flashcards', 'Flashcards'],
-                    ['guides', 'Core Guides'],
-                    ['faq', 'FAQ'],
-                    ['about', 'About'],
-                    ['pricing', 'Pricing'],
-                  ] as [ActiveSection, string][]
-                ).map(([sec, label]) => (
-                  <button
-                    key={sec}
-                    type="button"
-                    onClick={() => {
-                      setActiveSection(sec)
-                      setMobileMenuOpen(false)
-                    }}
-                    className={`rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition cursor-pointer ${
-                      sec === 'flashcards'
-                        ? activeSection === sec
-                          ? 'border border-[#AD8DF0] bg-[#6949B8] text-white dark:bg-[#AD8DF0] dark:text-[#191817]'
-                          : 'border border-[#6949B8]/45 bg-[#6949B8]/12 text-[#53359E] dark:border-[#AD8DF0]/50 dark:bg-[#AD8DF0]/16 dark:text-[#DFD0FC]'
-                        : activeSection === sec
-                        ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
-                        : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {userName ? (
-                <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs">
-                  <span className="flex items-center gap-2 font-medium text-[var(--text-main)]">
-                    <span className="h-2 w-2 rounded-full bg-[var(--signal-success)]" />
-                    Signed in as {userName}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      signOut()
-                      setMobileMenuOpen(false)
-                    }}
-                    className="font-semibold text-[var(--signal-error)] cursor-pointer"
-                  >
-                    Sign out
-                  </button>
-                </div>
-              ) : (
+          {/* Mobile Primary Nav Strip (Matching Reference: Lab | Guides | 30 Lessons | FAQ | About) */}
+          <nav className="flex lg:hidden items-center justify-between gap-1 px-2.5 pb-2 pt-0.5 overflow-x-auto no-scrollbar">
+            {(
+              [
+                ['lab', 'Lab'],
+                ['guides', 'Guides'],
+                ['lessons', '30 Lessons'],
+                ['faq', 'FAQ'],
+                ['about', 'About'],
+              ] as [TopNavTab, string][]
+            ).map(([tab, label]) => {
+              const isActive = activeTopTab === tab
+              return (
                 <button
+                  key={tab}
                   type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false)
-                    setAuthModalOpen(true)
-                  }}
-                  className="w-full rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-2.5 text-center text-xs font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] cursor-pointer"
+                  onClick={() => handleTopNav(tab)}
+                  className={`shrink-0 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
+                    isActive
+                      ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] font-semibold dark:bg-[#302918] dark:text-[#F5F0EA]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                  }`}
                 >
-                  Learner Profile
+                  {label}
                 </button>
-              )}
-            </div>
-          )}
+              )
+            })}
+          </nav>
         </header>
 
-        {/* 2. SECONDARY TITLE BAR – Desktop & Tablet (Hidden on small phones to save space) */}
-        <div className="hidden md:flex border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-5 py-2.5 lg:min-h-[74px] items-center justify-between gap-3">
+        {/* 2. HERO TITLE BAR – Visible on Mobile & Desktop */}
+        <div className="flex flex-col md:flex-row border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-3.5 md:px-5 md:py-2.5 lg:min-h-[74px] md:items-center md:justify-between gap-2.5 md:gap-3">
           <div className="min-w-0">
-            <h1 className="font-display text-[20px] lg:text-[21px] font-bold tracking-tight text-[var(--text-main)] leading-tight">
+            <h1 className="font-display text-[21px] sm:text-[22px] lg:text-[21px] font-bold tracking-tight text-[var(--text-main)] leading-[1.2]">
               Interactive System Design Visualization
             </h1>
-            <p className="mt-0.5 text-[13px] text-[var(--text-secondary)] leading-snug">
+            <p className="mt-1 md:mt-0.5 text-[13px] text-[var(--text-secondary)] leading-relaxed md:leading-snug">
               Explore 30 animated lessons and understand how real-world applications work internally.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
-              30 Interactive Lessons
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-[11.5px] md:text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
+              30 Animated Lessons
             </span>
-            <span className="shrink-0 rounded-full border border-[#4EC0B6]/40 bg-[var(--signal-response-bg)] px-3.5 py-1 text-xs font-medium text-[var(--signal-response)]">
-              Real-World Examples
+            <span className="shrink-0 rounded-full border border-[#4EC0B6]/40 bg-[var(--signal-response-bg)] px-3 py-1 text-[11.5px] md:text-xs font-medium text-[var(--signal-response)]">
+              EN &amp; Tenglish
             </span>
-            <span className="hidden lg:inline-block shrink-0 rounded-full border border-[#65B995]/40 bg-[var(--signal-success-bg)] px-3.5 py-1 text-xs font-medium text-[var(--signal-success)]">
-              Learn Visually
+            <span className="shrink-0 rounded-full border border-[#65B995]/40 bg-[var(--signal-success-bg)] px-3 py-1 text-[11.5px] md:text-xs font-medium text-[var(--signal-success)]">
+              100% Free · Visual
             </span>
           </div>
         </div>
 
-        {/* 3. TOOLBAR – Compact Mode Tabs on Mobile, Full Toolbar on Tablet/Desktop */}
-        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-2.5 py-1.5 sm:px-5 md:py-2 lg:min-h-[54px] flex items-center justify-between gap-2">
-          {/* Left Mode Tabs (Scrollable on tiny phones, clean inline tabs on md+) */}
-          <div className="flex w-full md:w-auto items-center gap-1 md:gap-1.5 overflow-x-auto no-scrollbar">
+        {/* 3. TOOLBAR – Reference Mobile Strip ([≡] ... [🔍] [🌐 EN] [☀]) + Full Desktop Toolbar */}
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3 py-2 sm:px-5 lg:min-h-[54px] flex items-center justify-between gap-2">
+          {/* Mobile Toolbar Left: Sidebar Drawer Button */}
+          <button
+            type="button"
+            onClick={() => setMobileLessonsOpen(true)}
+            className="flex md:hidden h-9 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent-primary)] active:scale-[0.97] transition cursor-pointer"
+            aria-label="Open 30 lessons menu"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+
+          {/* Mobile Toolbar Right: Search + Language + Theme */}
+          <div className="flex md:hidden items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
+              aria-label="Search lessons"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLanguage(language === 'en' ? 'tenglish' : 'en')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 font-mono-code text-xs font-semibold text-[var(--text-main)] hover:border-[var(--accent-primary)] cursor-pointer"
+              aria-label="Toggle language"
+              title="Switch EN / Tenglish"
+            >
+              <Globe className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+              <span>{language === 'en' ? 'EN' : 'TE'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </div>
+
+          {/* Desktop/Tablet Left Mode Tabs */}
+          <div className="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {(
               [
                 { id: 'lab', label: 'Tutorials', icon: BookOpen },

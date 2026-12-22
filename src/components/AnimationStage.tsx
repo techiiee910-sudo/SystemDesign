@@ -78,6 +78,18 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
   const [predictDismissed, setPredictDismissed] = useState<boolean>(false)
   const [stageZoom, setStageZoom] = useState<number>(1)
   const [stagePan, setStagePan] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
+  )
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    setIsMobile(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   const stageCanvasRef = useRef<HTMLDivElement>(null)
   const zoomRef = useRef(stageZoom)
@@ -210,16 +222,20 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
       if (n.y > maxY) maxY = n.y
     }
     const isFullScene = visibleNodes.length >= lesson.nodes.length - 1
-    const padX = isFullScene ? 105 : 130
-    const padTop = isFullScene ? 86 : 115
-    const padBottom = isFullScene ? 92 : 120
+    const padX = isMobile ? (isFullScene ? 76 : 82) : isFullScene ? 105 : 130
+    const padTop = isMobile ? (isFullScene ? 62 : 70) : isFullScene ? 86 : 115
+    const padBottom = isMobile ? (isFullScene ? 92 : 96) : isFullScene ? 92 : 120
     let w = maxX - minX + padX * 2
     let h = maxY - minY + padTop + padBottom
-    const minW = 510
-    const minH = 290
+    const minW = isMobile ? 390 : 510
+    const minH = isMobile ? 225 : 290
     w = Math.max(w, minW)
     h = Math.max(h, minH)
-    if (w / h > 1.95) {
+    if (isMobile) {
+      if (w / h > 2.0) {
+        h = w / 2.0
+      }
+    } else if (w / h > 1.95) {
       h = w / 1.95
     } else if (w / h < 1.55) {
       w = h * 1.65
@@ -227,33 +243,36 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
     const cx = (minX + maxX) / 2
     const cy = (minY + maxY) / 2
     const vx = Math.round(cx - w / 2)
-    const vy = Math.round(cy - h / 2 - 4)
+    const vy = isMobile
+      ? Math.round(cy - h / 2 + (padBottom - padTop) / 2 - 4)
+      : Math.round(cy - h / 2 - 4)
     return `${vx} ${vy} ${Math.round(w)} ${Math.round(h)}`
-  }, [lesson.nodes, activeSnapshot.nodeStates])
+  }, [lesson.nodes, activeSnapshot.nodeStates, isMobile])
 
   return (
     <div className="flex flex-1 flex-col min-h-0">
-      {/* Compact Center Top Heading + Single-Line Breadcrumb Chips */}
-      <div className="flex items-center justify-between gap-3 px-3 pt-1.5 pb-1 sm:px-4 sm:pt-2 sm:pb-1.5">
-        <div className="min-w-0 flex-1">
-          <h2 className="font-display text-[17px] font-bold tracking-tight text-[var(--text-main)] sm:text-xl leading-tight truncate">
-            {lesson.topic}
-          </h2>
-          <p className="mt-0.5 text-[11.5px] sm:text-xs text-[var(--text-secondary)] leading-snug truncate">
-            {lesson.description[language]}
-          </p>
-        </div>
-
-        {/* Compact Single-Row Breadcrumb Pills (md+) */}
-        <div className="hidden md:inline-flex items-center gap-1.5 shrink-0">
-          <div className="inline-flex items-center gap-1 rounded-md border border-[#4EC0B6]/35 bg-[var(--signal-response-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--signal-response)]">
-            <BookOpen className="h-3 w-3" />
+      {/* Mobile-First Breadcrumb + Big Topic Heading + Full Readable Description */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3 px-3.5 pt-3 pb-2.5 sm:px-4 sm:pt-2 sm:pb-1.5">
+        {/* Breadcrumb Pills (Top on Mobile, Right on Desktop) */}
+        <div className="flex md:order-2 items-center gap-2 shrink-0">
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] md:border-[#4EC0B6]/35 md:bg-[var(--signal-response-bg)] md:text-[var(--signal-response)] md:px-2 md:py-0.5 md:text-[11px]">
+            <BookOpen className="h-3.5 w-3.5 md:h-3 md:w-3" />
             <span>Tutorials</span>
           </div>
-          <div className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
-            <Layers className="h-3 w-3 text-[var(--accent-light)]" />
+          <span className="md:hidden text-[var(--text-muted)]">—</span>
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--accent-light)] md:border-[var(--border-subtle)] md:bg-[var(--bg-card)] md:text-[var(--text-secondary)] md:px-2 md:py-0.5 md:text-[11px]">
+            <Layers className="h-3.5 w-3.5 md:h-3 md:w-3 text-[var(--accent-light)]" />
             <span>{chapterTitle}</span>
           </div>
+        </div>
+
+        <div className="md:order-1 min-w-0 flex-1">
+          <h2 className="font-display text-[22px] sm:text-xl font-bold tracking-tight text-[var(--text-main)] leading-tight">
+            {lesson.topic}
+          </h2>
+          <p className="mt-1 md:mt-0.5 text-[13.5px] sm:text-xs text-[var(--text-secondary)] leading-relaxed md:leading-snug md:truncate">
+            {lesson.description[language]}
+          </p>
         </div>
       </div>
 
@@ -268,22 +287,20 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
             <button
               type="button"
               onClick={() => setToggleOn(false)}
-              className={`rounded px-2 py-0.5 text-[10.5px] font-medium transition cursor-pointer ${
-                !toggleOn
-                  ? 'bg-[var(--signal-error-bg)] text-[var(--signal-error)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-              }`}
+              className={`rounded px-2 py-0.5 text-[10.5px] font-medium transition cursor-pointer ${!toggleOn
+                ? 'bg-[var(--signal-error-bg)] text-[var(--signal-error)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                }`}
             >
               {step.interactiveToggle.offLabel[language]}
             </button>
             <button
               type="button"
               onClick={() => setToggleOn(true)}
-              className={`rounded px-2 py-0.5 text-[10.5px] font-medium transition cursor-pointer ${
-                toggleOn
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent-light)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-              }`}
+              className={`rounded px-2 py-0.5 text-[10.5px] font-medium transition cursor-pointer ${toggleOn
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-light)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                }`}
             >
               {step.interactiveToggle.onLabel[language]}
             </button>
@@ -291,26 +308,25 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         </div>
       )}
 
-      {/* Maximized Isometric Architecture Stage */}
-      <div className="mx-2 sm:mx-3 mb-1.5 sm:mb-2 flex flex-1 flex-col min-h-[300px] sm:min-h-[395px] rounded-xl border border-[var(--border-subtle)] iso-grid-bg overflow-hidden shadow-md">
-        {/* Ultra-Slim Single-Row Status Strip */}
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]/95 px-2.5 py-1 sm:px-3">
+      {/* Maximized Isometric Architecture Stage (Edge-to-edge on mobile, framed card on desktop) */}
+      <div className="mx-0 sm:mx-3 mb-2 flex flex-1 flex-col min-h-[370px] sm:min-h-[395px] rounded-none sm:rounded-xl border-y sm:border border-[var(--border-subtle)] iso-grid-bg overflow-hidden sm:shadow-md">
+        {/* Ultra-Slim Single-Row Status Strip (Desktop/Tablet only) */}
+        <div className="hidden sm:flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]/95 px-2.5 py-1 sm:px-3">
           <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono-code text-[var(--text-secondary)]">
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isPlaying ? 'bg-[var(--signal-success)] animate-pulse' : 'bg-[var(--text-muted)]'
-              }`}
+              className={`h-1.5 w-1.5 rounded-full ${isPlaying ? 'bg-[var(--signal-success)] animate-pulse' : 'bg-[var(--text-muted)]'
+                }`}
             />
             <span className="font-semibold text-[var(--text-main)]">{lesson.dayLabel}</span>
-            <span className="hidden sm:inline text-[var(--text-muted)]">·</span>
-            <span className="hidden sm:inline">Tap any node to inspect</span>
+            <span className="text-[var(--text-muted)]">·</span>
+            <span>Tap any node to inspect</span>
           </div>
 
           <StageHudOverlays lessonId={lesson.id} phase={step.phase} />
         </div>
 
-        {/* Live Latency Waterfall Strip (Synced with Step & Cache/Failure State) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)]/95 px-2.5 py-1 sm:px-3 text-[10px] font-mono-code">
+        {/* Live Latency Waterfall Strip (Desktop/Tablet only) */}
+        <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)]/95 px-2.5 py-1 sm:px-3 text-[10px] font-mono-code">
           <div className="flex flex-1 items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar">
             <span className="inline-flex items-center gap-1 shrink-0 text-[var(--text-secondary)]">
               <Clock className="h-2.5 w-2.5 text-[var(--signal-response)]" />
@@ -338,13 +354,12 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
           <div className="flex items-center gap-1.5 shrink-0">
             <span className="hidden md:inline text-[var(--text-muted)]">{waterfall.note}</span>
             <span
-              className={`rounded px-1.5 py-0.5 font-bold ${
-                waterfall.totalMs >= 500
-                  ? 'bg-[var(--signal-error-bg)] text-[var(--signal-error)]'
-                  : waterfall.totalMs <= 20
+              className={`rounded px-1.5 py-0.5 font-bold ${waterfall.totalMs >= 500
+                ? 'bg-[var(--signal-error-bg)] text-[var(--signal-error)]'
+                : waterfall.totalMs <= 20
                   ? 'bg-[var(--signal-success-bg)] text-[var(--signal-success)]'
                   : 'bg-[var(--signal-request-bg)] text-[var(--signal-request)]'
-              }`}
+                }`}
             >
               Total: {waterfall.totalMs >= 1000 ? `${(waterfall.totalMs / 1000).toFixed(1)}s` : `${waterfall.totalMs}ms`}
             </span>
@@ -355,46 +370,9 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         <div
           ref={stageCanvasRef}
           data-stage-zoom="true"
-          className={`relative flex-1 min-h-[265px] sm:min-h-[345px] overflow-hidden ${
-            stageZoom > 1.02 ? 'touch-none cursor-grab active:cursor-grabbing' : 'touch-pan-y'
-          }`}
+          className={`relative flex-1 min-h-[320px] sm:min-h-[345px] overflow-hidden ${stageZoom > 1.02 ? 'touch-none cursor-grab active:cursor-grabbing' : 'touch-pan-y'
+            }`}
         >
-          {/* Floating Stage Zoom Controls (+ / Reset / -) */}
-          <div className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)]/95 p-0.5 shadow-md backdrop-blur-xs">
-            <button
-              type="button"
-              disabled={stageZoom <= 1}
-              onClick={() => updateZoom(stageZoom - 0.3)}
-              className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-              aria-label="Zoom out diagram"
-              title="Zoom out"
-            >
-              <ZoomOut className="h-3 w-3" />
-            </button>
-            <button
-              type="button"
-              onClick={() => updateZoom(1)}
-              className={`rounded px-1.5 py-0.5 font-mono-code text-[10px] font-bold transition cursor-pointer ${
-                stageZoom > 1.02
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent-light)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-              }`}
-              title="Reset zoom to 1x"
-            >
-              {stageZoom.toFixed(1)}x
-            </button>
-            <button
-              type="button"
-              disabled={stageZoom >= 2.6}
-              onClick={() => updateZoom(stageZoom + 0.3)}
-              className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
-              aria-label="Zoom in diagram"
-              title="Zoom in (or pinch with 2 fingers)"
-            >
-              <ZoomIn className="h-3 w-3" />
-            </button>
-          </div>
-
           <div
             className="h-full w-full transition-transform duration-75 ease-out"
             style={{
@@ -449,7 +427,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--stage-line-idle)" />
                 </marker>
               </defs>
-              <rect x="0" y="0" width="900" height="480" fill="url(#isoCenterGlow)" />
+              <rect x="-120" y="-120" width="1200" height="800" fill="url(#isoCenterGlow)" />
 
               {/* Architectural Zone Comparison Frames */}
               <StageSvgZones lessonId={lesson.id} phase={step.phase} />
@@ -524,9 +502,8 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
               {/* Storage / Queue Saturation Gauge */}
               {step.storageGauge && nodeMap[step.storageGauge.nodeId] && (
                 <g
-                  transform={`translate(${nodeMap[step.storageGauge.nodeId].x - 45}, ${
-                    nodeMap[step.storageGauge.nodeId].y - 82
-                  })`}
+                  transform={`translate(${nodeMap[step.storageGauge.nodeId].x - 45}, ${nodeMap[step.storageGauge.nodeId].y - 82
+                    })`}
                 >
                   <rect
                     x="0"
@@ -691,8 +668,8 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
           )}
         </div>
 
-        {/* Slim Bottom Visual Action Banner + Compact Controls */}
-        <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-panel)]/95 dark:bg-[#231F14]/95 px-2.5 py-1.5 sm:px-3">
+        {/* Slim Bottom Visual Action Banner + Unified Controls */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch xl:flex-row xl:items-center xl:justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-panel)]/95 dark:bg-[#231F14]/95 px-2.5 py-2 sm:px-3">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${lesson.id}-${step.id}-${toggleOn}-caption`}
@@ -700,79 +677,123 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 4 }}
               transition={{ duration: 0.2 }}
-              className="flex flex-1 items-center gap-2 min-w-0 border-l-2 border-l-[var(--accent-primary)] pl-2"
+              className="flex flex-1 items-start sm:items-center gap-2 min-w-0"
             >
-              <span className="hidden sm:flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--accent-soft)] text-[var(--accent-light)]">
-                <Sparkles className="h-3 w-3" />
+              <span className="mt-0.5 sm:mt-0 inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-light)]">
+                <Sparkles className="h-2.5 w-2.5" />
+                <span>Step {step.stepNumber}</span>
               </span>
-              <div className="min-w-0 leading-snug">
-                <span className="mr-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-light)]">
-                  Step {step.stepNumber}:
-                </span>
-                <span className="text-[11.5px] sm:text-xs font-medium text-[var(--text-main)]">
-                  {activeSnapshot.visualCaption[language]}
-                </span>
-              </div>
+              <p className="min-w-0 text-[12px] sm:text-[12.5px] font-medium leading-snug text-[var(--text-main)]">
+                {activeSnapshot.visualCaption[language]}
+              </p>
             </motion.div>
           </AnimatePresence>
 
-          <div className="inline-flex items-center gap-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] p-0.5 shrink-0">
-            <button
-              type="button"
-              onClick={onTogglePlay}
-              className="flex h-6.5 w-6.5 items-center justify-center rounded text-[var(--text-main)] hover:bg-[var(--bg-elevated)] cursor-pointer transition"
-              title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
-              aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
-            >
-              {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-            </button>
-            <button
-              type="button"
-              onClick={onReplay}
-              className="flex h-6.5 w-6.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)] cursor-pointer transition"
-              title="Replay (R)"
-              aria-label="Replay step"
-            >
-              <RotateCcw className="h-3 w-3" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const idx = SPEEDS.indexOf(playbackSpeed)
-                onSpeedChange(SPEEDS[(idx + 1) % SPEEDS.length])
-              }}
-              className="rounded px-1.5 py-0.5 font-mono-code text-[10.5px] font-semibold text-[var(--accent-light)] hover:bg-[var(--bg-elevated)] cursor-pointer transition"
-              title="Change playback speed"
-            >
-              {playbackSpeed}x
-            </button>
-            <button
-              type="button"
-              onClick={toggleAutoAdvance}
-              className={`inline-flex h-6.5 items-center gap-1 rounded px-1.5 font-mono-code text-[10px] font-semibold transition cursor-pointer ${
-                autoAdvance
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent-light)]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]'
-              }`}
-              title={autoAdvance ? 'Auto-advance steps: ON' : 'Auto-advance steps: OFF'}
-              aria-label="Toggle auto-advance steps"
-            >
-              <FastForward className="h-3 w-3" />
-              <span className="hidden sm:inline">Auto</span>
-            </button>
-            <button
-              type="button"
-              onClick={toggleSoundEnabled}
-              className={`flex h-6.5 w-6.5 items-center justify-center rounded transition cursor-pointer ${
-                soundEnabled
-                  ? 'text-[var(--signal-response)] hover:bg-[var(--bg-elevated)]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]'
-              }`}
-              title={soundEnabled ? 'Sound effects: ON' : 'Sound effects: OFF'}
-              aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
-            >
-              {soundEnabled ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
-            </button>
+          {/* Unified Control Dock */}
+          <div className="flex items-center justify-between sm:justify-end lg:justify-between xl:justify-end gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/95 p-1 shadow-xs shrink-0">
+            {/* Primary Playback Controls */}
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={onTogglePlay}
+                className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-[#E7C86E] px-2.5 text-[11px] font-bold text-[#191817] shadow-xs hover:bg-[#F2D682] active:scale-[0.98] cursor-pointer transition"
+                title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
+                aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
+              >
+                {isPlaying ? <Pause className="h-3 w-3 fill-current" /> : <Play className="h-3 w-3 fill-current" />}
+                <span className="sm:hidden lg:inline xl:hidden">{isPlaying ? 'Pause' : 'Play'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onReplay}
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)] cursor-pointer transition"
+                title="Replay (R)"
+                aria-label="Replay step"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const idx = SPEEDS.indexOf(playbackSpeed)
+                  onSpeedChange(SPEEDS[(idx + 1) % SPEEDS.length])
+                }}
+                className="h-7 rounded-lg px-2 font-mono-code text-[11px] font-bold text-[var(--accent-light)] hover:bg-[var(--bg-elevated)] cursor-pointer transition"
+                title="Change playback speed"
+              >
+                {playbackSpeed}x
+              </button>
+            </div>
+
+            <span className="hidden sm:block lg:hidden xl:block h-4 w-px bg-[var(--border-subtle)]" />
+
+            {/* Zoom & Utility Controls */}
+            <div className="flex items-center gap-0.5">
+              <div className="inline-flex items-center rounded-lg bg-[var(--bg-panel)]/80 p-0.5 border border-[var(--border-subtle)]/70">
+                <button
+                  type="button"
+                  disabled={stageZoom <= 1}
+                  onClick={() => updateZoom(stageZoom - 0.3)}
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition"
+                  aria-label="Zoom out diagram"
+                  title="Zoom out"
+                >
+                  <ZoomOut className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateZoom(1)}
+                  className={`rounded-md px-1.5 py-0.5 font-mono-code text-[10px] font-bold transition cursor-pointer ${
+                    stageZoom > 1.02
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent-light)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                  }`}
+                  title="Reset zoom to 1x"
+                >
+                  {stageZoom.toFixed(1)}x
+                </button>
+                <button
+                  type="button"
+                  disabled={stageZoom >= 2.6}
+                  onClick={() => updateZoom(stageZoom + 0.3)}
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed transition"
+                  aria-label="Zoom in diagram"
+                  title="Zoom in (or pinch with 2 fingers)"
+                >
+                  <ZoomIn className="h-3 w-3" />
+                </button>
+              </div>
+
+              <span className="mx-0.5 h-4 w-px bg-[var(--border-subtle)]" />
+
+              <button
+                type="button"
+                onClick={toggleAutoAdvance}
+                className={`inline-flex h-7 items-center gap-1 rounded-lg px-1.5 font-mono-code text-[10px] font-semibold transition cursor-pointer ${
+                  autoAdvance
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-light)]'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]'
+                }`}
+                title={autoAdvance ? 'Auto-advance steps: ON' : 'Auto-advance steps: OFF'}
+                aria-label="Toggle auto-advance steps"
+              >
+                <FastForward className="h-3.5 w-3.5" />
+                <span className="hidden md:inline lg:hidden 2xl:inline">Auto</span>
+              </button>
+              <button
+                type="button"
+                onClick={toggleSoundEnabled}
+                className={`flex h-7 w-7 items-center justify-center rounded-lg transition cursor-pointer ${
+                  soundEnabled
+                    ? 'bg-[var(--signal-response-bg)] text-[var(--signal-response)]'
+                    : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]'
+                }`}
+                title={soundEnabled ? 'Sound effects: ON' : 'Sound effects: OFF'}
+                aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+              >
+                {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              </button>
+            </div>
           </div>
         </div>
       </div>

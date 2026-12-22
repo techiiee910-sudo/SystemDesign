@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import {
   Activity,
   BookOpen,
+  Braces,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -10,11 +11,13 @@ import {
   Globe,
   Layers,
   Network,
+  Play,
   X,
+  Zap,
 } from 'lucide-react'
 import { CHAPTER_GROUPS } from '../data/chapters'
 import { ALL_LESSONS } from '../data/lessons'
-import { useLabStore } from '../store/useLabStore'
+import { useLabStore, type ActiveSection } from '../store/useLabStore'
 import type { ChapterId } from '../types/lesson'
 
 interface CourseSidebarProps {
@@ -44,7 +47,8 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
   mobileOpen = false,
   onCloseMobile,
 }) => {
-  const { currentLessonId, currentStepIndex, selectLesson, progress } = useLabStore()
+  const { currentLessonId, currentStepIndex, selectLesson, progress, activeSection, setActiveSection } =
+    useLabStore()
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
 
   const completedCount = ALL_LESSONS.filter((l) => progress[l.id]?.completed).length
@@ -79,6 +83,39 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
             </button>
           )}
         </div>
+      </div>
+
+      {/* Mobile Workspace Switcher inside Drawer */}
+      <div className="lg:hidden border-b border-[var(--border-subtle)] px-3 py-2.5 flex flex-wrap gap-1.5">
+        {(
+          [
+            { id: 'lab', label: 'Tutorials', icon: BookOpen },
+            { id: 'playground', label: 'Playground', icon: Play },
+            { id: 'exercises', label: 'Exercises', icon: Braces },
+            { id: 'reference', label: 'Reference', icon: Layers },
+            { id: 'flashcards', label: 'Flashcards', icon: Zap },
+          ] as { id: ActiveSection; label: string; icon: React.ComponentType<{ className?: string }> }[]
+        ).map(({ id, label, icon: Icon }) => {
+          const active = activeSection === id
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setActiveSection(id)
+                onCloseMobile?.()
+              }}
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
+                active
+                  ? 'border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text-main)] font-semibold'
+                  : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
+              }`}
+            >
+              <Icon className="h-3 w-3" />
+              <span>{label}</span>
+            </button>
+          )
+        })}
       </div>
 
       {/* Collapsible Chapters (All 6 expanded by default to fill the full sidebar cleanly) */}

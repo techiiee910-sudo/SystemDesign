@@ -549,7 +549,7 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-[#231F18] border border-[#63532B] shadow-[0_0_12px_rgba(231,200,110,0.28)]">
                   <img
-                    src="https://ik.imagekit.io/w3msiyg469/Glowing%20S%20Play%20Tech%20Icon.png"
+                    src="https://ik.imagekit.io/w3msiyg469/System_Design_Visualized_Logo_LightYellow.jpg"
                     alt="System Design Visualized logo"
                     className="h-full w-full object-cover"
                   />

@@ -73,55 +73,11 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   }, [currentStepIndex, total, onStepChange, onTogglePlay, onReplay])
 
   return (
-    <div className="px-2.5 sm:px-3 pb-2.5 sm:pb-3 pt-1">
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 py-2.5 sm:px-3.5 shadow-md flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5 md:gap-3">
-        {/* TOP ROW ON MOBILE / LEFT ON DESKTOP: Lesson badge + Title + Mobile Prev/Next */}
-        <div className="flex items-center justify-between gap-2.5 min-w-0">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] dark:border-[#63532B] dark:bg-[#2C2617]">
-              <FileText className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[var(--accent-light)]" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-[var(--text-secondary)]">
-                <span>Lesson {lesson.day} of 30</span>
-                <span>•</span>
-                <Clock className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                <span>{lesson.estimatedMinutes} min</span>
-              </div>
-              <div className="truncate font-display text-[13px] sm:text-sm font-bold text-[var(--text-main)]">
-                {lesson.topic}
-              </div>
-            </div>
-          </div>
-
-          {/* Mobile Prev / Next buttons right in top row */}
-          <div className="flex md:hidden items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              disabled={currentStepIndex === 0}
-              onClick={() => onStepChange(currentStepIndex - 1)}
-              className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--text-main)] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-              aria-label="Previous step"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              <span>Prev</span>
-            </button>
-            <button
-              type="button"
-              disabled={currentStepIndex >= total - 1}
-              onClick={() => onStepChange(currentStepIndex + 1)}
-              className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#E7C86E] px-3 text-xs font-semibold text-[#191817] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
-              aria-label="Next step"
-            >
-              <span>Next</span>
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* MOBILE SYMMETRICAL 7-COLUMN STEP BAR WITH SLIDING HIGHLIGHT */}
-        <LayoutGroup id={`steps-mobile-${lesson.id}`}>
-          <div className="grid grid-cols-7 gap-1 md:hidden">
+    <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-2 md:border-none md:bg-transparent md:px-3 md:pb-3 md:pt-1">
+      {/* MOBILE SINGLE-ROW STEP BAR (Matching Reference: [1][2][3][4][5][6][7] [<] [Next >]) */}
+      <LayoutGroup id={`steps-mobile-${lesson.id}`}>
+        <div className="flex md:hidden items-center gap-1.5">
+          <div className="grid flex-1 grid-cols-7 gap-1">
             {steps.map((s, idx) => {
               const isActive = idx === currentStepIndex
               return (
@@ -130,7 +86,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   type="button"
                   whileTap={prefersReduced ? undefined : { scale: 0.94 }}
                   onClick={() => onStepChange(idx)}
-                  className={`relative h-9 rounded-lg font-mono-code text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center ${
+                  className={`relative h-9 rounded-lg font-mono-code text-xs font-bold transition-colors cursor-pointer flex items-center justify-center ${
                     isActive
                       ? 'text-[#191817]'
                       : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
@@ -141,7 +97,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     <motion.span
                       layoutId="mobile-step-pill"
                       transition={springTransition}
-                      className="absolute inset-0 rounded-lg bg-[#E7C86E] shadow-sm ring-1 ring-[#F6E39C]/55"
+                      className="absolute inset-0 rounded-lg bg-[#E7C86E] shadow-xs ring-1 ring-[#F6E39C]/55"
                     />
                   )}
                   <span className="relative z-10">{s.stepNumber}</span>
@@ -149,11 +105,52 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               )
             })}
           </div>
-        </LayoutGroup>
+
+          <button
+            type="button"
+            disabled={currentStepIndex === 0}
+            onClick={() => onStepChange(currentStepIndex - 1)}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-main)] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+            aria-label="Previous step"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            disabled={currentStepIndex >= total - 1}
+            onClick={() => onStepChange(currentStepIndex + 1)}
+            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-[#E7C86E] px-3 text-xs font-bold text-[#191817] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
+            aria-label="Next step"
+          >
+            <span>Next</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </LayoutGroup>
+
+      {/* DESKTOP / TABLET FULL PLAYER BAR */}
+      <div className="hidden md:flex rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3.5 py-2.5 shadow-md flex-wrap items-center justify-between gap-3">
+        {/* LEFT: Lesson badge + Title */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] dark:border-[#63532B] dark:bg-[#2C2617]">
+            <FileText className="h-4.5 w-4.5 text-[var(--accent-light)]" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+              <span>Lesson {lesson.day} of 30</span>
+              <span>•</span>
+              <Clock className="h-3.5 w-3.5" />
+              <span>{lesson.estimatedMinutes} min</span>
+            </div>
+            <div className="truncate font-display text-sm font-bold text-[var(--text-main)]">
+              {lesson.topic}
+            </div>
+          </div>
+        </div>
 
         {/* DESKTOP CENTER: Smooth Layout-Animated 7 Step Pills */}
         <LayoutGroup id={`steps-desktop-${lesson.id}`}>
-          <div className="hidden md:flex flex-1 flex-wrap items-center justify-center gap-1.5 min-w-[260px]">
+          <div className="flex flex-1 flex-wrap items-center justify-center gap-1.5 min-w-[260px]">
             {steps.map((s, idx) => {
               const isActive = idx === currentStepIndex
               const shortLabel = SHORT_PHASE_LABELS[s.phase] ?? s.phase

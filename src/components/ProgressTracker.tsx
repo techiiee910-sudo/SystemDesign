@@ -93,7 +93,7 @@ export const ProgressTracker: React.FC<ProgressTrackerProps> = ({ onResume }) =>
         await new Promise<void>((resolve, reject) => {
           img.onload = () => resolve()
           img.onerror = () => reject(new Error('load failed'))
-          img.src = 'https://ik.imagekit.io/w3msiyg469/Glowing%20S%20Play%20Tech%20Icon.png'
+          img.src = 'https://ik.imagekit.io/w3msiyg469/System_Design_Visualized_Logo_LightYellow.jpg'
         })
         ctx.save()
         ctx.beginPath()
@@ -209,57 +209,57 @@ export const ProgressTracker: React.FC<ProgressTrackerProps> = ({ onResume }) =>
 
   return (
     <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 flex-1">
-          <div className="space-y-1">
-            <div className="font-mono-code text-[10px] uppercase text-[var(--text-muted)]">
-              Course Completion
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full lg:flex-1 min-w-0">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 px-3 py-2.5 space-y-1 min-w-0">
+            <div className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)] truncate">
+              Completed
             </div>
-            <div className="flex items-center gap-2 font-display text-lg font-bold text-[var(--text-main)]">
-              <CheckCircle2 className="h-4 w-4 text-[var(--signal-success)]" />
+            <div className="flex items-center gap-1.5 font-display text-base sm:text-lg font-bold text-[var(--text-main)] whitespace-nowrap">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--signal-success)]" />
               <span>
-                {completedLessons}/30 ({totalPct}%)
+                {completedLessons}/30 <span className="text-xs font-medium text-[var(--text-secondary)]">({totalPct}%)</span>
               </span>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <div className="font-mono-code text-[10px] uppercase text-[var(--text-muted)]">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 px-3 py-2.5 space-y-1 min-w-0">
+            <div className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)] truncate">
               Steps Explored
             </div>
-            <div className="font-display text-lg font-bold text-[var(--text-main)]">
+            <div className="font-display text-base sm:text-lg font-bold text-[var(--text-main)] whitespace-nowrap">
               {totalStepsCompleted} <span className="text-xs font-normal text-[var(--text-secondary)]">/ 210</span>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <div className="font-mono-code text-[10px] uppercase text-[var(--text-muted)]">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 px-3 py-2.5 space-y-1 min-w-0">
+            <div className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)] truncate">
               Quiz Accuracy
             </div>
-            <div className="flex items-center gap-1.5 font-display text-lg font-bold text-[var(--text-main)]">
-              <Award className="h-4 w-4 text-[var(--accent-secondary)]" />
+            <div className="flex items-center gap-1.5 font-display text-base sm:text-lg font-bold text-[var(--text-main)] whitespace-nowrap">
+              <Award className="h-4 w-4 shrink-0 text-[var(--accent-secondary)]" />
               <span>{quizEntries.length > 0 ? `${avgQuizPct}%` : '—'}</span>
             </div>
           </div>
 
-          <div className="space-y-1">
-            <div className="font-mono-code text-[10px] uppercase text-[var(--text-muted)]">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 px-3 py-2.5 space-y-1 min-w-0">
+            <div className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)] truncate">
               Daily Streak
             </div>
-            <div className="flex items-center gap-1.5 font-display text-lg font-bold text-[var(--accent-secondary)]">
-              <Flame className="h-4 w-4 text-[var(--accent-primary)]" />
+            <div className="flex items-center gap-1.5 font-display text-base sm:text-lg font-bold text-[var(--accent-secondary)] whitespace-nowrap">
+              <Flame className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
               <span>{streakDays} Day{streakDays === 1 ? '' : 's'}</span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onResume}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[#191817] hover:bg-[var(--accent-primary-hover)] transition cursor-pointer"
+            className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 sm:py-2 text-xs font-semibold text-[#191817] hover:bg-[var(--accent-primary-hover)] transition cursor-pointer whitespace-nowrap"
           >
-            <Play className="h-3.5 w-3.5" />
+            <Play className="h-3.5 w-3.5 shrink-0" />
             <span>
               Resume {currentLesson.dayLabel} (Step {currentStepIdx + 1})
             </span>
