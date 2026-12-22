@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowUpRight,
@@ -13,6 +13,8 @@ import {
   SlidersHorizontal,
   Sparkles,
   XCircle,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react'
 import {
   NODE_ROLE_GUIDE,
@@ -66,13 +68,98 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [predictPicked, setPredictPicked] = useState<number | null>(null)
   const [predictDismissed, setPredictDismissed] = useState<boolean>(false)
+  const [stageZoom, setStageZoom] = useState<number>(1)
+  const [stagePan, setStagePan] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
+
+  const stageCanvasRef = useRef<HTMLDivElement>(null)
+  const zoomRef = useRef(stageZoom)
+  zoomRef.current = stageZoom
+  const panRef = useRef(stagePan)
+  panRef.current = stagePan
+  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null)
+  const panDragRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null)
+
+  const clampPan = (x: number, y: number, zoom: number) => {
+    const maxOffset = Math.max(0, (zoom - 1) * 165)
+    return {
+      x: Math.max(-maxOffset, Math.min(maxOffset, x)),
+      y: Math.max(-maxOffset, Math.min(maxOffset, y)),
+    }
+  }
+
+  const updateZoom = (nextZoom: number) => {
+    const clamped = Math.max(1, Math.min(2.6, Number(nextZoom.toFixed(2))))
+    setStageZoom(clamped)
+    if (clamped <= 1.01) {
+      setStagePan({ x: 0, y: 0 })
+    } else {
+      setStagePan((prev) => clampPan(prev.x, prev.y, clamped))
+    }
+  }
 
   useEffect(() => {
     setSelectedNodeId(null)
     setPredictPicked(null)
     setPredictDismissed(false)
     setToggleOn(step.interactiveToggle?.defaultToggled ?? true)
+    setStageZoom(1)
+    setStagePan({ x: 0, y: 0 })
   }, [lesson.id, step.id, step.interactiveToggle?.defaultToggled])
+
+  // Native pinch-to-zoom + pan listener isolated solely inside the Animation Stage canvas
+  useEffect(() => {
+    const el = stageCanvasRef.current
+    if (!el) return
+
+    const getDist = (touches: TouchList) =>
+      Math.hypot(
+        touches[1].clientX - touches[0].clientX,
+        touches[1].clientY - touches[0].clientY
+      )
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        pinchStartRef.current = { dist: getDist(e.touches), zoom: zoomRef.current }
+        panDragRef.current = null
+      } else if (e.touches.length === 1 && zoomRef.current > 1.02) {
+        panDragRef.current = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+          panX: panRef.current.x,
+          panY: panRef.current.y,
+        }
+      }
+    }
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchStartRef.current) {
+        e.preventDefault()
+        const ratio = getDist(e.touches) / Math.max(1, pinchStartRef.current.dist)
+        updateZoom(pinchStartRef.current.zoom * ratio)
+      } else if (e.touches.length === 1 && zoomRef.current > 1.02 && panDragRef.current) {
+        e.preventDefault()
+        const dx = e.touches[0].clientX - panDragRef.current.x
+        const dy = e.touches[0].clientY - panDragRef.current.y
+        setStagePan(clampPan(panDragRef.current.panX + dx, panDragRef.current.panY + dy, zoomRef.current))
+      }
+    }
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) pinchStartRef.current = null
+      if (e.touches.length === 0) panDragRef.current = null
+    }
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd)
+    el.addEventListener('touchcancel', onTouchEnd)
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [])
 
   const activeSnapshot =
     step.interactiveToggle && !toggleOn ? step.interactiveToggle.toggledState : step
@@ -256,16 +343,65 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
           </div>
         </div>
 
-        {/* Dedicated Unobstructed Canvas Area */}
-        <div className="relative flex-1 min-h-[265px] sm:min-h-[345px]">
-          <svg
-            key={`${lesson.id}-${step.id}-${replayNonce}-${toggleOn}`}
-            viewBox={dynamicViewBox}
-            preserveAspectRatio="xMidYMid meet"
-            className="h-full w-full select-none"
-            role="img"
-            aria-label={`${lesson.topic} - ${step.title[language]}`}
+        {/* Dedicated Unobstructed Zoomable Canvas Area */}
+        <div
+          ref={stageCanvasRef}
+          data-stage-zoom="true"
+          className={`relative flex-1 min-h-[265px] sm:min-h-[345px] overflow-hidden ${
+            stageZoom > 1.02 ? 'touch-none cursor-grab active:cursor-grabbing' : 'touch-pan-y'
+          }`}
+        >
+          {/* Floating Stage Zoom Controls (+ / Reset / -) */}
+          <div className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-lg border border-[#39342F] bg-[#191817]/92 p-0.5 shadow-md backdrop-blur-xs">
+            <button
+              type="button"
+              disabled={stageZoom <= 1}
+              onClick={() => updateZoom(stageZoom - 0.3)}
+              className="flex h-6 w-6 items-center justify-center rounded text-[#C7C0B8] hover:bg-[#2D2825] hover:text-[#F5F0EA] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              aria-label="Zoom out diagram"
+              title="Zoom out"
+            >
+              <ZoomOut className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => updateZoom(1)}
+              className={`rounded px-1.5 py-0.5 font-mono-code text-[10px] font-bold transition cursor-pointer ${
+                stageZoom > 1.02
+                  ? 'bg-[#E7C86E]/20 text-[#F6E39C]'
+                  : 'text-[#AAA39B] hover:text-[#F5F0EA]'
+              }`}
+              title="Reset zoom to 1x"
+            >
+              {stageZoom.toFixed(1)}x
+            </button>
+            <button
+              type="button"
+              disabled={stageZoom >= 2.6}
+              onClick={() => updateZoom(stageZoom + 0.3)}
+              className="flex h-6 w-6 items-center justify-center rounded text-[#C7C0B8] hover:bg-[#2D2825] hover:text-[#F5F0EA] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              aria-label="Zoom in diagram"
+              title="Zoom in (or pinch with 2 fingers)"
+            >
+              <ZoomIn className="h-3 w-3" />
+            </button>
+          </div>
+
+          <div
+            className="h-full w-full transition-transform duration-75 ease-out"
+            style={{
+              transform: `translate3d(${stagePan.x}px, ${stagePan.y}px, 0) scale(${stageZoom})`,
+              transformOrigin: 'center center',
+            }}
           >
+            <svg
+              key={`${lesson.id}-${step.id}-${replayNonce}-${toggleOn}`}
+              viewBox={dynamicViewBox}
+              preserveAspectRatio="xMidYMid meet"
+              className="h-full w-full select-none"
+              role="img"
+              aria-label={`${lesson.topic} - ${step.title[language]}`}
+            >
               <defs>
                 <radialGradient id="isoCenterGlow" cx="50%" cy="48%" r="55%">
                   <stop offset="0%" stopColor="rgba(231,200,110,0.14)" />
@@ -398,7 +534,8 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                   </text>
                 </g>
               )}
-          </svg>
+            </svg>
+          </div>
 
           {/* Rich Clickable Node Inspector ("Tap Any Hardware to Learn") */}
           {selectedNodeId && nodeMap[selectedNodeId] && (() => {

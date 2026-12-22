@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { ChevronRight, Layers, PanelLeftOpen } from 'lucide-react'
 import { AnimationStage } from './components/AnimationStage'
 import { BelowFoldContent } from './components/BelowFoldContent'
@@ -46,6 +46,31 @@ export const App: React.FC = () => {
   } = useLabStore()
 
   const [chapterFilter, setChapterFilter] = useState<string>('all')
+
+  // Lock page-level pinch-to-zoom on mobile/tablet everywhere EXCEPT inside [data-stage-zoom="true"]
+  useEffect(() => {
+    const isInsideZoomableStage = (target: EventTarget | null): boolean =>
+      target instanceof Element && !!target.closest('[data-stage-zoom="true"]')
+
+    const onGesture = (e: Event) => {
+      if (window.innerWidth < 1024 && !isInsideZoomableStage(e.target)) {
+        e.preventDefault()
+      }
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (window.innerWidth < 1024 && e.touches.length > 1 && !isInsideZoomableStage(e.target)) {
+        e.preventDefault()
+      }
+    }
+    document.addEventListener('gesturestart', onGesture, { passive: false })
+    document.addEventListener('gesturechange', onGesture, { passive: false })
+    document.addEventListener('touchmove', onTouchMove, { passive: false })
+    return () => {
+      document.removeEventListener('gesturestart', onGesture)
+      document.removeEventListener('gesturechange', onGesture)
+      document.removeEventListener('touchmove', onTouchMove)
+    }
+  }, [])
 
   const lesson = getLessonById(currentLessonId)
   const step = lesson.steps[currentStepIndex] ?? lesson.steps[0]
