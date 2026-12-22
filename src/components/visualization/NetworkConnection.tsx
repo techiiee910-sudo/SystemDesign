@@ -48,12 +48,12 @@ export const NetworkConnection: React.FC<NetworkConnectionProps> = ({
   const { d, midX, midY } = getConnectionPath(from, to, curveOffset)
   const strokeColor =
     state === 'error'
-      ? '#E16C66'
+      ? 'var(--stage-line-error)'
       : state === 'active'
-      ? '#E7C86E'
+      ? 'var(--stage-line-active)'
       : state === 'dimmed'
-      ? '#39342F'
-      : '#8C753A'
+      ? 'var(--stage-line-dimmed)'
+      : 'var(--stage-line-idle)'
 
   const markerEnd =
     state === 'error'
@@ -65,12 +65,12 @@ export const NetworkConnection: React.FC<NetworkConnectionProps> = ({
       : undefined
 
   return (
-    <g opacity={state === 'dimmed' ? 0.35 : 1}>
-      {/* Dark outer conduit casing */}
+    <g opacity={state === 'dimmed' ? 0.45 : 1}>
+      {/* Outer conduit casing */}
       <path
         d={d}
         fill="none"
-        stroke="#121110"
+        stroke="var(--stage-conduit)"
         strokeWidth={state === 'active' || state === 'error' ? 7 : 5}
         strokeLinecap="round"
       />
@@ -95,7 +95,7 @@ export const NetworkConnection: React.FC<NetworkConnectionProps> = ({
         <motion.path
           d={d}
           fill="none"
-          stroke="#F6E39C"
+          stroke="var(--stage-line-pulse)"
           strokeWidth="2.8"
           strokeDasharray="10 14"
           animate={{ strokeDashoffset: [0, -48] }}
@@ -104,8 +104,8 @@ export const NetworkConnection: React.FC<NetworkConnectionProps> = ({
       )}
 
       {/* Isometric terminal joints at endpoints */}
-      <circle cx={from.x} cy={from.y} r="3.5" fill={strokeColor} stroke="#191817" strokeWidth="1" />
-      <circle cx={to.x} cy={to.y} r="3.5" fill={strokeColor} stroke="#191817" strokeWidth="1" />
+      <circle cx={from.x} cy={from.y} r="3.5" fill={strokeColor} stroke="var(--stage-surface)" strokeWidth="1" />
+      <circle cx={to.x} cy={to.y} r="3.5" fill={strokeColor} stroke="var(--stage-surface)" strokeWidth="1" />
 
       {/* Connection label tucked below path */}
       {label && (
@@ -116,9 +116,9 @@ export const NetworkConnection: React.FC<NetworkConnectionProps> = ({
             width="68"
             height="14.5"
             rx="4"
-            fill="#191817"
-            fillOpacity="0.9"
-            stroke="#39342F"
+            fill="var(--stage-pill-bg)"
+            fillOpacity="0.94"
+            stroke="var(--stage-pill-border)"
             strokeWidth="0.8"
           />
           <text
@@ -127,7 +127,7 @@ export const NetworkConnection: React.FC<NetworkConnectionProps> = ({
             textAnchor="middle"
             fontSize="9"
             fontFamily="JetBrains Mono, monospace"
-            fill="#AAA39B"
+            fill="var(--stage-text-muted)"
           >
             {label}
           </text>

@@ -31,7 +31,7 @@ export const GlowIndicator: React.FC<GlowIndicatorProps> = ({
         cy="34"
         rx="60"
         ry="22"
-        fill="rgba(0, 0, 0, 0.56)"
+        fill="var(--stage-shadow)"
         style={{ filter: 'blur(7px)' }}
       />
 
@@ -58,7 +58,11 @@ export const GlowIndicator: React.FC<GlowIndicatorProps> = ({
         <motion.polygon
           points="0,-11 60,18 0,47 -60,18"
           fill="none"
-          stroke={accentColor}
+          stroke={
+            accentColor === '#F6E39C' || accentColor === '#E7C86E'
+              ? 'var(--stage-line-active)'
+              : accentColor
+          }
           strokeWidth="1.5"
           initial={{ opacity: 0.55, scale: 0.96 }}
           animate={{ opacity: [0.55, 0], scale: [0.98, 1.18] }}

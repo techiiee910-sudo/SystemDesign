@@ -282,8 +282,16 @@ const SPECIFIC_PREDICTS: Record<string, PredictChallenge> = {
       en: 'If App Server A suddenly crashes right now, what happens to incoming requests?',
     },
     options: {
-      tenglish: ['App motham down avtundi', 'Gateway traffic ni Server B ki reroute chestundi', 'User device direct ga DB ki connect avtundi'],
-      en: ['Entire app crashes for everyone', 'Gateway reroutes traffic to Server B', 'Client connects directly to Primary DB'],
+      tenglish: [
+        'App motham down avtundi',
+        'Gateway traffic ni Server B ki reroute chestundi',
+        'User device direct ga DB ki connect avtundi',
+      ],
+      en: [
+        'Entire app crashes for everyone',
+        'Gateway reroutes traffic to Server B',
+        'Client connects directly to Primary DB',
+      ],
     },
     correctIndex: 1,
     feedback: {
@@ -293,17 +301,186 @@ const SPECIFIC_PREDICTS: Record<string, PredictChallenge> = {
   },
   'day-02': {
     question: {
-      tenglish: 'Backend Server down ayyi 503 isthe, browser em chupistundi?',
+      tenglish: 'Backend Server down ayyi respond avvakapothe, browser em chupistundi?',
       en: 'When the backend server goes down, what does the browser receive?',
     },
     options: {
-      tenglish: ['HTML page cache lo nunchi auto generate avtundi', 'Timeout / 503 Service Unavailable error', 'Browser database ni direct ga read chestundi'],
-      en: ['Browser generates backend data itself', 'Timeout / 503 Service Unavailable error', 'Browser connects straight to storage'],
+      tenglish: [
+        'HTML page cache lo nunchi auto generate avtundi',
+        'Timeout / 503 Service Unavailable error',
+        'Browser database ni direct ga read chestundi',
+      ],
+      en: [
+        'Browser generates backend data itself',
+        'Timeout / 503 Service Unavailable error',
+        'Browser connects straight to storage',
+      ],
     },
     correctIndex: 1,
     feedback: {
       tenglish: 'Yes! Client kevalam request matrame pampagaladu — server lekapothe 503 error vastundi.',
       en: 'Right! Without a healthy server listening, the client gets a timeout or 503 error.',
+    },
+  },
+  'day-03': {
+    question: {
+      tenglish: 'DNS fail ayithe leda expired/fake SSL certificate unte browser em chestundi?',
+      en: 'If DNS fails or the server presents an expired/invalid TLS certificate, what does the browser do?',
+    },
+    options: {
+      tenglish: [
+        'Automatically plain HTTP lo password submit chestundi',
+        'Old IP guess chesi server ni restart chestundi',
+        'DNS error / red security warning chupinchi connection block chestundi',
+      ],
+      en: [
+        'Silently downgrades to plain HTTP and sends your password',
+        'Guesses a random IP and restarts the server',
+        'Blocks the page with NXDOMAIN or a red TLS security warning',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Correct! Valid DNS lookup mariyu trusted TLS certificate lekapothe browser user ni protect chestundi.',
+      en: 'Exactly! Without DNS resolution and a valid TLS cert, browsers refuse to leak user traffic.',
+    },
+  },
+  'day-04': {
+    question: {
+      tenglish: 'UPI payment lo Bank ledger late ayyi API 504 Timeout isthe, safe behavior enti?',
+      en: 'When the bank ledger times out with 504 Gateway Timeout during a UPI payment, what should the app do?',
+    },
+    options: {
+      tenglish: [
+        '"Payment Pending" status chupinchi idempotency key tho reconcile cheyyadam',
+        'Response raledani user account nunchi 5 times money deduct cheyyadam',
+        'Client ki 200 OK "Payment Success" ani fake receipt chupinchadam',
+      ],
+      en: [
+        'Mark transaction "Pending" and reconcile safely using an idempotency key',
+        'Blindly retry payment 5 times and deduct money multiple times',
+        'Return 200 OK success immediately without checking the bank',
+      ],
+    },
+    correctIndex: 0,
+    feedback: {
+      tenglish: 'Spot on! 504 timeout ante money deduct ayyindo ledo confirm kadu — Pending + reconciliation double-charge ni aaputundi.',
+      en: 'Correct! On a 504 timeout, marking Pending and reconciling with idempotency keys prevents double-charging.',
+    },
+  },
+  'day-05': {
+    question: {
+      tenglish: 'Microservices lo Search service overload ayyi crash aithe, Orders & Payments em avtayi?',
+      en: 'In a microservices architecture, if the Search service crashes under heavy load, what happens to Orders & Payments?',
+    },
+    options: {
+      tenglish: [
+        'Search down aithe motham app & checkout kuda crash avtayi',
+        'Fault isolation valla Orders & Payments unaffected ga run avtayi',
+        'Orders service automatic ga Search database ni delete chestundi',
+      ],
+      en: [
+        'The entire checkout and order flow crashes immediately',
+        'Fault isolation keeps Orders & Payments running normally',
+        'Orders service wipes the Search database to free RAM',
+      ],
+    },
+    correctIndex: 1,
+    feedback: {
+      tenglish: 'Right! Independent deployment & separate processes valla oka service crash motham app ni down cheyyadu.',
+      en: 'Yes! Independent services isolate failures so checkout stays online even when search degrades.',
+    },
+  },
+  'day-06': {
+    question: {
+      tenglish: 'Millions writes/sec vache social feed lo heavy multi-table SQL joins pedithe em jarugutundi?',
+      en: 'What breaks first if you force heavy multi-table SQL joins under millions of social feed writes/sec?',
+    },
+    options: {
+      tenglish: [
+        'Latency automatic ga 0.5ms ki taggutundi',
+        'SQL table infinite RAM loki shift avtundi',
+        'Lock contention valla latency spike ayi queries freeze avtayi',
+      ],
+      en: [
+        'Query latency drops automatically to 0.5ms',
+        'The SQL engine converts tables into an in-memory queue',
+        'Lock contention causes latency spikes and stalled queries',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Correct! Rigid schemas & heavy joins extreme write scale lo bottleneck avtayi — anduke NoSQL or denormalization vadataru.',
+      en: 'Spot on! Heavy joins and locks bottleneck high-write workloads, where NoSQL or denormalized reads shine.',
+    },
+  },
+  'day-07': {
+    question: {
+      tenglish: '10M rows unna table meeda index lekunda WHERE query deploy cheste production lo em avtundi?',
+      en: 'If a developer deploys an unindexed WHERE query on a 10M-row table under heavy traffic, what happens?',
+    },
+    options: {
+      tenglish: [
+        'Full table scan jarigi Database CPU 100% ki spike avtundi',
+        'Database automatic ga B-Tree index create chesi 1ms lo reply istundi',
+        'API Gateway query ni CDN nunchi serve chestundi',
+      ],
+      en: [
+        'Full table scans saturate Disk I/O and spike DB CPU to 100%',
+        'The database auto-builds a B-Tree in 1ms with zero impact',
+        'The CDN serves the missing SQL rows from edge cache',
+      ],
+    },
+    correctIndex: 0,
+    feedback: {
+      tenglish: 'Exact! Index lekapothe prathi request million rows scan chesi DB ni freeze chestundi.',
+      en: 'Exactly! Without an index, every request triggers an O(N) full scan and freezes the database.',
+    },
+  },
+  'day-08': {
+    question: {
+      tenglish: 'Primary DB hardware fail ayyi crash aithe, Replication setup app ni ela online lo unchutundi?',
+      en: 'When the Primary Database suffers a hardware crash, how does replication keep the system online?',
+    },
+    options: {
+      tenglish: [
+        'Users data motham malli type cheyyali',
+        'Healthy Read Replica ni kotha Primary ga promote chestaru',
+        'Browser localStorage Primary DB ga marutundi',
+      ],
+      en: [
+        'Users must re-enter all lost records manually',
+        'A healthy Read Replica is promoted to become the new Primary',
+        'Client browsers take over as the primary write database',
+      ],
+    },
+    correctIndex: 1,
+    feedback: {
+      tenglish: 'Correct! Automatic failover healthy Replica ni kotha Primary ga promote chesi high availability istundi.',
+      en: 'Right! Automatic failover promotes a synced replica to Primary so writes and reads resume quickly.',
+    },
+  },
+  'day-09': {
+    question: {
+      tenglish: 'Shard key lekunda Shard A & Shard C data ni join chese query pampithe enduku slow avtundi?',
+      en: 'Why does a query without a shard key become slow in a sharded database?',
+    },
+    options: {
+      tenglish: [
+        'Router query ni skip chesi empty array return chestundi',
+        'Shards anni merge ayyi okka monolith avtayi',
+        'Scatter-gather valla router prathi shard ni scan cheyyalsi vastundi',
+      ],
+      en: [
+        'The router skips the query and returns empty data',
+        'All shards merge back into one server temporarily',
+        'The router must scatter-gather and merge results across every shard',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Yes! Shard key leni queries anni shards ni hit chestayi — anduke high-cardinality shard key choose cheyyadam crucial.',
+      en: 'Spot on! Cross-shard scatter-gather queries multiply latency and load across every partition.',
     },
   },
   'day-10': {
@@ -312,13 +489,136 @@ const SPECIFIC_PREDICTS: Record<string, PredictChallenge> = {
       en: 'If Redis flushes all keys at once under heavy traffic (Cache Stampede), what happens next?',
     },
     options: {
-      tenglish: ['Requests anni okesari Database meeda padathayi', 'Users automatically offline mode ki veltharu', 'Browser cache 1ms lo DB ni replace chestundi'],
-      en: ['All requests flood the Database simultaneously', 'App switches to offline mode', 'DNS answers all database queries'],
+      tenglish: [
+        'Requests anni okesari Database meeda padathayi',
+        'Users automatically offline mode ki veltharu',
+        'Browser cache 1ms lo DB ni replace chestundi',
+      ],
+      en: [
+        'All requests flood the Database simultaneously',
+        'App switches to offline mode',
+        'DNS answers all database queries',
+      ],
     },
     correctIndex: 0,
     feedback: {
       tenglish: 'Exact! Thousands of misses okesari DB ki velli spike create chestayi — anduke jittered TTL & locks vadataru.',
       en: 'Exactly! Simultaneous cache misses hammer the DB unless protected by request coalescing and jittered TTLs.',
+    },
+  },
+  'day-11': {
+    question: {
+      tenglish: 'Tatkal booking lo user seat lock chesi payment madhyalo drop aithe, Redis aa seat ni ela release chestundi?',
+      en: 'If a user locks a seat in Redis and abandons payment halfway, how does the seat return to the pool?',
+    },
+    options: {
+      tenglish: [
+        'Developer manual ga Redis restart cheyyali',
+        'Redis key TTL expire ayyi seat automatic ga pool ki tirigi vastundi',
+        'Aa seat permanently block ayi evariki dorakadu',
+      ],
+      en: [
+        'An engineer must manually restart Redis',
+        'The Redis key TTL expires and auto-releases the seat lock',
+        'The seat stays locked forever until the event ends',
+      ],
+    },
+    correctIndex: 1,
+    feedback: {
+      tenglish: 'Correct! TTL (Time-To-Live) unna Redis locks deadlocks lekunda expired seats ni automatic ga free chestayi.',
+      en: 'Right! Attaching a TTL to every seat lock guarantees automatic cleanup if a user drops off.',
+    },
+  },
+  'day-12': {
+    question: {
+      tenglish: 'Queue nunchi job teesukunna Invoice Emailer worker crash aithe, aa message em avtundi?',
+      en: 'If the Invoice Emailer worker crashes mid-job after pulling from a Message Queue, what happens to the message?',
+    },
+    options: {
+      tenglish: [
+        'Message permanently delete ayi customer ki receipt radu',
+        'Queue motham shutdown ayi kotha orders aaputundi',
+        'Acknowledge avvananduku Queue message ni hold chesi inkoka worker ki retry chestundi',
+      ],
+      en: [
+        'The message vanishes permanently and the invoice is lost',
+        'The entire queue crashes and blocks new checkouts',
+        'Without an ACK, the queue retains and retries it (or routes to a DLQ)',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Spot on! Worker ACK ivvakapothe Queue message ni delete cheyyadu — safe retry & Dead Letter Queue valla zero loss.',
+      en: 'Exactly! Unacknowledged messages are re-queued for retry, with Dead Letter Queues catching poison pills.',
+    },
+  },
+  'day-13': {
+    question: {
+      tenglish: 'Sync dependency down avvadaniki, Async background service down avvadaniki main difference enti?',
+      en: 'What is the key difference between a Sync dependency failing vs an Async background service failing?',
+    },
+    options: {
+      tenglish: [
+        'Sync failure user request ni ventane fail chestundi; Async queue lo wait chesi retry avtundi',
+        'Async failure valla user login page kuda open avvadu',
+        'Renditiki difference ledu — rendu API response ni 30s freeze chestayi',
+      ],
+      en: [
+        'Sync failures fail the user request immediately; Async jobs wait and retry quietly',
+        'Async failures block the user browser from rendering anything',
+        'Both behave identically and freeze the client request for 30s',
+      ],
+    },
+    correctIndex: 0,
+    feedback: {
+      tenglish: 'Correct! User wait cheyyani tasks ni Async cheyyadam valla background outages app UI ni break cheyyavu.',
+      en: 'Right! Decoupling non-critical work asynchronously keeps user-facing APIs responsive during downstream hiccups.',
+    },
+  },
+  'day-14': {
+    question: {
+      tenglish: 'Valid login token unna intern `/admin/delete` hit cheste API e status code return cheyyali?',
+      en: 'When an authenticated intern tries to call `/admin/delete`, which HTTP status code enforces Authorization?',
+    },
+    options: {
+      tenglish: [
+        '401 Unauthorized (nuvvu evaro teliyadu)',
+        '403 Forbidden (login valid kani admin role permission ledu)',
+        '200 OK (logged-in user kabatti delete allow cheyyadam)',
+      ],
+      en: [
+        '401 Unauthorized (identity unknown)',
+        '403 Forbidden (authenticated, but lacks admin permission)',
+        '200 OK (any valid login can run admin routes)',
+      ],
+    },
+    correctIndex: 1,
+    feedback: {
+      tenglish: 'Yes! AuthN (401) identity check chestundi; AuthZ (403) role/permissions check chestundi.',
+      en: 'Correct! 401 means unauthenticated (who are you?), while 403 means forbidden by authorization policy.',
+    },
+  },
+  'day-15': {
+    question: {
+      tenglish: 'Brute-force bot 5 wrong tries chesi token bucket 0 ki padithe, Rate Limiter ekkada block chestundi?',
+      en: 'Once a brute-force bot empties its Token Bucket, where does the Rate Limiter stop the excess requests?',
+    },
+    options: {
+      tenglish: [
+        'Database query run ayyi password verify chesaka',
+        'Backend server CPU 100% reach ayyaka',
+        'Gateway/Edge daggare HTTP 429 Too Many Requests tho drop chestundi',
+      ],
+      en: [
+        'After the database verifies the password hash',
+        'Only after backend CPU reaches 100%',
+        'At the gateway edge immediately with HTTP 429 Too Many Requests',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Exact! Edge daggare 429 return cheyyadam valla OTP/Auth service & DB meeda asalu load padadu.',
+      en: 'Spot on! Rejecting at the gateway with HTTP 429 shields downstream compute and databases completely.',
     },
   },
   'day-16': {
@@ -327,13 +627,343 @@ const SPECIFIC_PREDICTS: Record<string, PredictChallenge> = {
       en: 'When one server freezes inside a Load Balancer pool, how does the LB respond?',
     },
     options: {
-      tenglish: ['Health check fail ayyi aa node ni pool nunchi remove chestundi', 'Motham pool ni shutdown chestundi', 'Half requests ni fail chestune untundi forever'],
-      en: ['Health checks fail and remove it from rotation', 'All other servers shut down too', 'It keeps routing 50% of users to the dead server forever'],
+      tenglish: [
+        'Health check fail ayyi aa node ni pool nunchi remove chestundi',
+        'Motham pool ni shutdown chestundi',
+        'Half requests ni fail chestune untundi forever',
+      ],
+      en: [
+        'Health checks fail and remove it from rotation',
+        'All other servers shut down too',
+        'It keeps routing 50% of users to the dead server forever',
+      ],
     },
     correctIndex: 0,
     feedback: {
       tenglish: 'Correct! Periodic health checks crashed node ni skip chesi healthy servers ki traffic pampistayi.',
       en: 'Correct! Failed health probes pull the broken node out of rotation within seconds.',
+    },
+  },
+  'day-17': {
+    question: {
+      tenglish: 'Single giant Vertical server crash avvadaniki, Horizontal fleet lo oka node crash avvadaniki difference enti?',
+      en: 'How does a single giant Vertical server crash compare to losing one node in a Horizontal fleet?',
+    },
+    options: {
+      tenglish: [
+        'Horizontal fleet lo okka node pothe motham app down avtundi',
+        'Vertical crash = 100% outage; Horizontal lo remaining nodes traffic absorb chestayi',
+        'Vertical server crash avvagane automatic ga 10 clones create chestundi',
+      ],
+      en: [
+        'A horizontal fleet goes completely offline if one node drops',
+        'Vertical crash = 100% outage; Horizontal fleet survives on remaining nodes',
+        'A single vertical machine auto-clones itself into 10 nodes on crash',
+      ],
+    },
+    correctIndex: 1,
+    feedback: {
+      tenglish: 'Right! Vertical scaling lo Single Point of Failure (SPOF) untundi; Horizontal scaling fault tolerance istundi.',
+      en: 'Yes! One vertical machine is a single point of failure, while horizontal fleets absorb node losses gracefully.',
+    },
+  },
+  'day-18': {
+    question: {
+      tenglish: 'Mumbai CDN Edge PoP maintenance lo down unte, nearby user video request em avtundi?',
+      en: 'If the Mumbai CDN Edge PoP goes down for maintenance, what happens to a nearby user’s video request?',
+    },
+    options: {
+      tenglish: [
+        'User ki permanent 404 Video Not Found error vastundi',
+        'User manual ga VPN install chesi server IP change cheyyali',
+        'Anycast routing automatic ga next closest Edge PoP (Chennai/Singapore) ki pampistundi',
+      ],
+      en: [
+        'The user gets a permanent 404 error until Mumbai restarts',
+        'Users must manually type a backup IP address',
+        'Anycast routing shifts traffic transparently to the next closest PoP',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Correct! Anycast BGP routing failure ni seconds lo detect chesi nearby healthy PoP ki divert chestundi.',
+      en: 'Spot on! Anycast automatically routes users to the nearest healthy edge location without client changes.',
+    },
+  },
+  'day-19': {
+    question: {
+      tenglish: 'Distributed cluster lo oka node heartbeat aagipothe, remaining nodes consistency ni ela kapadutayi?',
+      en: 'When one node in a distributed cluster stops sending heartbeats, how do the remaining nodes stay consistent?',
+    },
+    options: {
+      tenglish: [
+        'Healthy majority (Quorum) continue ayi avasaramaithe kotha leader elect chestundi',
+        'Remaining nodes anni self-shutdown ayi cluster stop chestayi',
+        'Prathi node independent leader ayi conflicting writes accept chestundi',
+      ],
+      en: [
+        'The healthy majority maintains Quorum and elects a new leader if needed',
+        'All surviving nodes shut down immediately to match the dead node',
+        'Every surviving node declares itself leader and accepts conflicting writes',
+      ],
+    },
+    correctIndex: 0,
+    feedback: {
+      tenglish: 'Exact! Quorum (N/2 + 1) majority rule split-brain ni aaputundi mariyu cluster ni alive ga unchutundi.',
+      en: 'Exactly! Quorum majority prevents split-brain while allowing the healthy majority to keep operating.',
+    },
+  },
+  'day-20': {
+    question: {
+      tenglish: 'Network partition jariginappudu Bank ATM system CP badulu AP choose cheste em disaster jarugutundi?',
+      en: 'During a network partition, what happens if a Bank ATM system chooses AP instead of CP?',
+    },
+    options: {
+      tenglish: [
+        'Users login avvadaniki 2 seconds extra wait chestaru',
+        'Partition lo okate balance ni two places nunchi double-spend cheyyochu',
+        'Database automatic ga free interest add chestundi',
+      ],
+      en: [
+        'ATMs simply display a loading spinner for 2 extra seconds',
+        'Two partitioned branches can let one user withdraw the same balance twice',
+        'The partition heals automatically with zero stale data',
+      ],
+    },
+    correctIndex: 1,
+    feedback: {
+      tenglish: 'Correct! Financial ledgers eppudu CP (Consistency over Availability) choose chestayi — wrong balance kanna temporary reject safe.',
+      en: 'Right! Banking requires CP: rejecting a transaction during a split is far safer than double-spending.',
+    },
+  },
+  'day-21': {
+    question: {
+      tenglish: 'Async replication lag valla konni seconds old value kanipisthe, e use case ki idi unacceptable?',
+      en: 'When async replication lag causes a brief stale-read window, which use case cannot tolerate it?',
+    },
+    options: {
+      tenglish: [
+        'Instagram post like count chupinchadaniki',
+        'YouTube video total views chupinchadaniki',
+        'Bank wallet balance mariyu last-seat inventory check ki',
+      ],
+      en: [
+        'Displaying a public Instagram post like count',
+        'Showing approximate YouTube video view counts',
+        'Checking a bank wallet balance or last-seat inventory',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Spot on! Social counts ki Eventual Consistency okay, kani money & limited inventory ki Strong Consistency kavali.',
+      en: 'Exactly! Stale reads are harmless for social counters, but dangerous for money and scarce inventory.',
+    },
+  },
+  'day-22': {
+    question: {
+      tenglish: 'Multi-AZ deployment lo Availability Zone A power cut valla down aithe, Global Router em chestundi?',
+      en: 'In a Multi-AZ fault-tolerant setup, if Zone A loses power completely, what does the Global Router do?',
+    },
+    options: {
+      tenglish: [
+        'Healthy Zone B ki traffic ni instant failover chestundi',
+        'Zone A power vachevaraku app motham maintenance mode lo pedutundi',
+        'Users ni manual ga region URL marchukomani cheptundi',
+      ],
+      en: [
+        'Instant failover shifts all incoming traffic to healthy Zone B',
+        'Places the entire application into maintenance mode until Zone A returns',
+        'Asks users to manually switch to a backup URL',
+      ],
+    },
+    correctIndex: 0,
+    feedback: {
+      tenglish: 'Yes! Multi-AZ redundancy valla okka data center poyina users ki zero outage anipistundi.',
+      en: 'Correct! Multi-AZ redundancy ensures a full zone outage triggers automated failover with minimal disruption.',
+    },
+  },
+  'day-23': {
+    question: {
+      tenglish: 'Payment API 5 times fail ayyi Circuit Breaker OPEN state ki velthe, next calls em avtayi?',
+      en: 'After 5 failures trip a Circuit Breaker into the OPEN state, what happens to subsequent requests?',
+    },
+    options: {
+      tenglish: [
+        'Prathi call Payment API meeda 30s hang ayi server threads ni lock chestundi',
+        'Breaker calls ni fast-fail chesi instant ga Fallback path ki route chestundi',
+        'Circuit Breaker Database tables ni drop chestundi',
+      ],
+      en: [
+        'Every call still waits 30s on the dead API and exhausts threads',
+        'The breaker short-circuits calls and routes straight to Fallback',
+        'The breaker clears the database to reduce latency',
+      ],
+    },
+    correctIndex: 1,
+    feedback: {
+      tenglish: 'Exact! OPEN breaker broken service ki time istundi & Order Service thread pool ni cascading crash nunchi kapadutundi.',
+      en: 'Spot on! Tripping OPEN stops thread exhaustion, gives the failing service breathing room, and serves a fallback.',
+    },
+  },
+  'day-24': {
+    question: {
+      tenglish: 'Account A ₹1000 debit ayyaka, Account B credit mundu server crash aithe ACID ela kapadutundi?',
+      en: 'If the server crashes after debiting ₹1000 from Account A but before crediting Account B, how does ACID protect the money?',
+    },
+    options: {
+      tenglish: [
+        'Account A ₹1000 permanently lost avtundi',
+        'Account B ki free ga ₹1000 add avtundi',
+        'Atomicity automatic ROLLBACK run chesi Account A ₹1000 ni restore chestundi',
+      ],
+      en: [
+        'The ₹1000 disappears permanently from the system',
+        'Account B still receives ₹1000 without debiting Account A',
+        'Atomicity triggers an automatic ROLLBACK, restoring Account A cleanly',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Correct! ACID Atomicity ante "All or Nothing" — half-finished transfer ni automatic rollback undo chestundi.',
+      en: 'Exactly! Atomicity guarantees all-or-nothing execution via automatic ROLLBACK on mid-transaction failure.',
+    },
+  },
+  'day-25': {
+    question: {
+      tenglish: 'Production lo p99 latency & error rate spike aithe, exact failing DB lock ni 30s lo ela kanukkovachu?',
+      en: 'When an automated alert fires on a p99 latency and error spike, what pinpoints the exact failing query in seconds?',
+    },
+    options: {
+      tenglish: [
+        'Distributed Trace waterfall lo slowest/red span inspect cheyyadam',
+        'Production servers anni okati tarvata okati restart cheyyadam',
+        'Users social media lo report chesevaraku wait cheyyadam',
+      ],
+      en: [
+        'Inspecting the Distributed Trace waterfall to spot the red/slow span',
+        'Rebooting every microservice blindly until errors drop',
+        'Waiting for customer support tickets to describe the bug',
+      ],
+    },
+    correctIndex: 0,
+    feedback: {
+      tenglish: 'Right! Metrics problem undani cheptayi; Traces exact e service/DB span slow ayyindo chupistayi.',
+      en: 'Spot on! Alerts from metrics wake you up, and distributed traces pinpoint the exact bottleneck span.',
+    },
+  },
+  'day-26': {
+    question: {
+      tenglish: 'URL Shortener lo Redis restart ayyi cache flush aithe, existing short links work avtaya?',
+      en: 'In a URL Shortener, if Redis flushes or restarts empty, do existing short links still work?',
+    },
+    options: {
+      tenglish: [
+        'Avvavu — short links anni permanently expire avtayi',
+        'Avunu — cache miss ayina Mapping DB nunchi fetch chesi Redis ni malli warm chestundi',
+        'System kotha random destination URL ki redirect chestundi',
+      ],
+      en: [
+        'No — every existing short URL breaks permanently',
+        'Yes — cache misses fall back to the Mapping DB and repopulate Redis',
+        'The service redirects users to a random homepage',
+      ],
+    },
+    correctIndex: 1,
+    feedback: {
+      tenglish: 'Correct! Redis kevalam speed kosam — durable Mapping DB fallback valla links eppatiki safe untayi.',
+      en: 'Yes! Redis accelerates reads, while the persistent Mapping DB remains the durable source of truth.',
+    },
+  },
+  'day-27': {
+    question: {
+      tenglish: 'Bob phone Airplane Mode lo unnappudu Alice message pampithe WhatsApp backend em chestundi?',
+      en: 'When Alice sends a message while Bob’s phone is in Airplane Mode, how does WhatsApp handle delivery?',
+    },
+    options: {
+      tenglish: [
+        'Message drop chesi Alice ki permanent send failure chupistundi',
+        'Alice phone screen ni Bob online vachevaraku lock chestundi',
+        'Offline Inbox lo store chesi (1 Tick), Bob reconnect avvagane push chestundi',
+      ],
+      en: [
+        'Drops the message and forces Alice to retype it later',
+        'Blocks Alice’s app until Bob turns WiFi back on',
+        'Stores it in the Offline Inbox (1 tick) and delivers on reconnect',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Exact! Store-and-forward Offline Inbox valla Alice ki 1 Tick (server received) vachi, Bob online ragane 2 Ticks avtayi.',
+      en: 'Spot on! Store-and-forward queues hold the message safely (1 tick) and push it the moment Bob reconnects.',
+    },
+  },
+  'day-28': {
+    question: {
+      tenglish: '50M followers unna celebrity post ki fan-out-on-write run chesthe queue crash avvakunda Instagram em chestundi?',
+      en: 'How does Instagram prevent a write fan-out storm when a mega-celebrity with 50M followers posts?',
+    },
+    options: {
+      tenglish: [
+        'Mega-accounts ki Hybrid Pull-on-read mode use chesi feed cache ni protect chestundi',
+        '50M followers accounts ni temporary ga logout chestundi',
+        'Celebrity posts ni 24 hours tarvata database lo save chestundi',
+      ],
+      en: [
+        'Routes mega-accounts through Hybrid Pull-on-read instead of pushing 50M writes',
+        'Logs out all 50M followers temporarily to save bandwidth',
+        'Delays saving celebrity posts to the database by 24 hours',
+      ],
+    },
+    correctIndex: 0,
+    feedback: {
+      tenglish: 'Correct! Regular users ki Push, mega-celebrities ki Pull — ee Hybrid model fan-out storm ni aaputundi.',
+      en: 'Right! The hybrid fan-out model pushes normal users’ posts and pulls mega-accounts on read.',
+    },
+  },
+  'day-29': {
+    question: {
+      tenglish: '2GB YouTube video lo Chunk #42 encode chestunna worker crash aithe pipeline em chestundi?',
+      en: 'If a transcoding worker crashes while encoding Chunk #42 of a 2GB YouTube video, what happens?',
+    },
+    options: {
+      tenglish: [
+        'Motham 2GB video ni Chunk #1 nunchi malli encode chestundi',
+        'Aa okka 2-second Chunk #42 ni matrame inkoka worker ki retry istundi',
+        'Video ni resolution tagginchi audio lekunda publish chestundi',
+      ],
+      en: [
+        'Restarts encoding the entire 2GB video from Chunk #1',
+        'Retries only that single 2-second Chunk #42 on another worker',
+        'Publishes the video missing audio and half its frames',
+      ],
+    },
+    correctIndex: 1,
+    feedback: {
+      tenglish: 'Spot on! Video ni small chunks ga split cheyyadam valla parallel speed & chunk-level fault recovery rendu vastayi.',
+      en: 'Exactly! Splitting uploads into independent 2-second chunks makes retries fast and isolated.',
+    },
+  },
+  'day-30': {
+    question: {
+      tenglish: 'Peak evening lo Netflix Personalization microservice crash aithe, video playback aagipothunda?',
+      en: 'If Netflix’s Personalization microservice crashes during peak traffic, does video playback fail?',
+    },
+    options: {
+      tenglish: [
+        'Avunu — app open avvakunda 500 Internal Server Error chupistundi',
+        'Search & Play buttons anni permanently disable avtayi',
+        'Graceful degradation: cached popular rows chupinchi Open Connect dwara 4K playback continue chestundi',
+      ],
+      en: [
+        'Yes — the entire app shows a 500 error screen',
+        'Playback immediately stops for everyone streaming',
+        'Graceful degradation shows cached popular rows while Open Connect streams 4K uninterrupted',
+      ],
+    },
+    correctIndex: 2,
+    feedback: {
+      tenglish: 'Exact! Control Plane lo oka non-critical service fail ayina Data Plane (Open Connect) smooth playback istundi — Chaos Monkey tho idi test chestaru!',
+      en: 'Spot on! Isolating the Control Plane from Open Connect keeps streaming resilient — verified continuously by Chaos Monkey.',
     },
   },
 }

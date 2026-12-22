@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Award, CheckCircle2, Flame, Play, RotateCcw, Share2, Trophy } from 'lucide-react'
+import { Award, CheckCircle2, Download, Flame, Play, RotateCcw, Share2, Trophy } from 'lucide-react'
 import { CHAPTER_GROUPS } from '../data/chapters'
 import { ALL_LESSONS, getLessonById } from '../data/lessons'
 import { useLabStore } from '../store/useLabStore'
@@ -9,8 +9,9 @@ interface ProgressTrackerProps {
 }
 
 export const ProgressTracker: React.FC<ProgressTrackerProps> = ({ onResume }) => {
-  const { currentLessonId, progress, streakDays, resetProgress } = useLabStore()
+  const { currentLessonId, progress, streakDays, userName, resetProgress } = useLabStore()
   const [copiedSummary, setCopiedSummary] = useState(false)
+  const [downloadingCard, setDownloadingCard] = useState(false)
 
   const completedLessons = ALL_LESSONS.filter((l) => progress[l.id]?.completed).length
   const totalPct = Math.round((completedLessons / ALL_LESSONS.length) * 100)
@@ -45,6 +46,166 @@ export const ProgressTracker: React.FC<ProgressTrackerProps> = ({ onResume }) =>
       mastered: list.length > 0 && done === list.length,
     }
   })
+
+  const handleDownloadCard = async () => {
+    if (downloadingCard) return
+    setDownloadingCard(true)
+    try {
+      const canvas = document.createElement('canvas')
+      canvas.width = 1200
+      canvas.height = 630
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+
+      // Warm espresso background
+      const grad = ctx.createLinearGradient(0, 0, 1200, 630)
+      grad.addColorStop(0, '#191817')
+      grad.addColorStop(1, '#231F18')
+      ctx.fillStyle = grad
+      ctx.fillRect(0, 0, 1200, 630)
+
+      // Subtle grid lines
+      ctx.strokeStyle = 'rgba(245, 240, 234, 0.045)'
+      ctx.lineWidth = 1
+      for (let x = 0; x <= 1200; x += 48) {
+        ctx.beginPath()
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x, 630)
+        ctx.stroke()
+      }
+      for (let y = 0; y <= 630; y += 48) {
+        ctx.beginPath()
+        ctx.moveTo(0, y)
+        ctx.lineTo(1200, y)
+        ctx.stroke()
+      }
+
+      // Outer border
+      ctx.strokeStyle = 'rgba(231, 200, 110, 0.45)'
+      ctx.lineWidth = 3
+      ctx.strokeRect(28, 28, 1144, 574)
+
+      // Try loading logo image cleanly with CORS fallback
+      let drewLogo = false
+      try {
+        const img = new Image()
+        img.crossOrigin = 'anonymous'
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve()
+          img.onerror = () => reject(new Error('load failed'))
+          img.src = 'https://ik.imagekit.io/w3msiyg469/Glowing%20S%20Play%20Tech%20Icon.png'
+        })
+        ctx.save()
+        ctx.beginPath()
+        ctx.roundRect(72, 68, 72, 72, 16)
+        ctx.clip()
+        ctx.drawImage(img, 72, 68, 72, 72)
+        ctx.restore()
+        drewLogo = true
+      } catch {
+        drewLogo = false
+      }
+
+      if (!drewLogo) {
+        ctx.fillStyle = '#2C2617'
+        ctx.strokeStyle = '#E7C86E'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.roundRect(72, 68, 72, 72, 16)
+        ctx.fill()
+        ctx.stroke()
+        ctx.fillStyle = '#F6E39C'
+        ctx.font = 'bold 36px sans-serif'
+        ctx.fillText('S', 96, 117)
+      }
+
+      // Header text
+      ctx.fillStyle = '#F5F0EA'
+      ctx.font = 'bold 34px sans-serif'
+      ctx.fillText('System Design Visualized', 164, 102)
+      ctx.fillStyle = '#AAA39B'
+      ctx.font = '20px monospace'
+      ctx.fillText(
+        userName ? `LEARNER PROGRESS · ${userName.toUpperCase()}` : 'INTERACTIVE ARCHITECTURE LAB · PROGRESS CARD',
+        164,
+        134
+      )
+
+      // Headline
+      ctx.fillStyle = '#F6E39C'
+      ctx.font = 'bold 48px sans-serif'
+      ctx.fillText(`${completedLessons} / 30 Lessons Mastered (${totalPct}%)`, 72, 232)
+
+      // Progress bar
+      ctx.fillStyle = '#2D2825'
+      ctx.beginPath()
+      ctx.roundRect(72, 260, 1056, 20, 10)
+      ctx.fill()
+      if (totalPct > 0) {
+        ctx.fillStyle = '#E7C86E'
+        ctx.beginPath()
+        ctx.roundRect(72, 260, Math.max(24, (1056 * totalPct) / 100), 20, 10)
+        ctx.fill()
+      }
+
+      // 3 Stat boxes
+      const stats = [
+        { label: 'STEPS EXPLORED', value: `${totalStepsCompleted} / 210`, color: '#4EC0B6' },
+        { label: 'QUIZ ACCURACY', value: quizEntries.length > 0 ? `${avgQuizPct}%` : '—', color: '#65B995' },
+        { label: 'DAILY STREAK', value: `${streakDays} Day${streakDays === 1 ? '' : 's'}`, color: '#F6E39C' },
+      ]
+      stats.forEach((st, i) => {
+        const bx = 72 + i * 362
+        ctx.fillStyle = '#25211F'
+        ctx.strokeStyle = '#39342F'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.roundRect(bx, 316, 332, 128, 16)
+        ctx.fill()
+        ctx.stroke()
+
+        ctx.fillStyle = '#968F87'
+        ctx.font = 'bold 16px monospace'
+        ctx.fillText(st.label, bx + 24, 354)
+
+        ctx.fillStyle = st.color
+        ctx.font = 'bold 40px sans-serif'
+        ctx.fillText(st.value, bx + 24, 412)
+      })
+
+      // Track pills
+      ctx.fillStyle = '#968F87'
+      ctx.font = 'bold 16px monospace'
+      ctx.fillText('CHAPTER TRACKS', 72, 492)
+
+      chapterMilestones.forEach((m, i) => {
+        const tx = 72 + i * 178
+        ctx.fillStyle = m.mastered ? 'rgba(101, 185, 149, 0.18)' : '#211F1D'
+        ctx.strokeStyle = m.mastered ? '#65B995' : '#39342F'
+        ctx.lineWidth = 1.5
+        ctx.beginPath()
+        ctx.roundRect(tx, 510, 164, 58, 12)
+        ctx.fill()
+        ctx.stroke()
+
+        ctx.fillStyle = '#F6E39C'
+        ctx.font = 'bold 13px monospace'
+        ctx.fillText(`Track ${m.number}`, tx + 14, 534)
+
+        ctx.fillStyle = m.mastered ? '#8CE0BD' : '#AAA39B'
+        ctx.font = 'bold 14px sans-serif'
+        ctx.fillText(m.mastered ? `${m.shortTitle} ✓` : `${m.done}/${m.total} done`, tx + 14, 556)
+      })
+
+      const dataUrl = canvas.toDataURL('image/png')
+      const link = document.createElement('a')
+      link.download = `system-design-progress-${completedLessons}of30.png`
+      link.href = dataUrl
+      link.click()
+    } finally {
+      setDownloadingCard(false)
+    }
+  }
 
   return (
     <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-5 space-y-4">
@@ -118,6 +279,16 @@ export const ProgressTracker: React.FC<ProgressTrackerProps> = ({ onResume }) =>
           >
             <Share2 className="h-3.5 w-3.5 text-[var(--accent-light)]" />
             <span>{copiedSummary ? 'Copied ✓' : 'Share'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadCard}
+            disabled={downloadingCard}
+            className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-2 text-xs font-medium text-[var(--text-main)] hover:border-[var(--accent-primary)] transition cursor-pointer disabled:opacity-50"
+            title="Download PNG progress card"
+          >
+            <Download className="h-3.5 w-3.5 text-[var(--signal-response)]" />
+            <span className="hidden sm:inline">{downloadingCard ? 'Saving...' : 'Card'}</span>
           </button>
           <button
             type="button"

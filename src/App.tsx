@@ -1,27 +1,56 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { ChevronRight, Layers, PanelLeftOpen } from 'lucide-react'
 import { AnimationStage } from './components/AnimationStage'
 import { BelowFoldContent } from './components/BelowFoldContent'
 import { CourseSidebar } from './components/CourseSidebar'
-import { ExercisesSection } from './components/ExercisesSection'
 import { ExplanationPanel } from './components/ExplanationPanel'
-import { FlashcardsSection } from './components/FlashcardsSection'
-import {
-  AboutSection,
-  CoreGuidesSection,
-  FaqSection,
-  PricingSection,
-} from './components/InfoSections'
 import { LessonCard } from './components/LessonCard'
 import { LessonPlayer } from './components/LessonPlayer'
 import { Navbar } from './components/Navbar'
-import { PlaygroundCanvas } from './components/PlaygroundCanvas'
-import { ProgressTracker } from './components/ProgressTracker'
-import { ReferenceLibrary } from './components/ReferenceLibrary'
-import { SearchModal } from './components/SearchModal'
 import { CHAPTER_GROUPS } from './data/chapters'
 import { ALL_LESSONS, getLessonById } from './data/lessons'
 import { useLabStore } from './store/useLabStore'
+import { playTone } from './utils/soundFx'
+
+const PlaygroundCanvas = lazy(() =>
+  import('./components/PlaygroundCanvas').then((m) => ({ default: m.PlaygroundCanvas }))
+)
+const ExercisesSection = lazy(() =>
+  import('./components/ExercisesSection').then((m) => ({ default: m.ExercisesSection }))
+)
+const FlashcardsSection = lazy(() =>
+  import('./components/FlashcardsSection').then((m) => ({ default: m.FlashcardsSection }))
+)
+const ReferenceLibrary = lazy(() =>
+  import('./components/ReferenceLibrary').then((m) => ({ default: m.ReferenceLibrary }))
+)
+const ProgressTracker = lazy(() =>
+  import('./components/ProgressTracker').then((m) => ({ default: m.ProgressTracker }))
+)
+const SearchModal = lazy(() =>
+  import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))
+)
+const CoreGuidesSection = lazy(() =>
+  import('./components/InfoSections').then((m) => ({ default: m.CoreGuidesSection }))
+)
+const FaqSection = lazy(() =>
+  import('./components/InfoSections').then((m) => ({ default: m.FaqSection }))
+)
+const AboutSection = lazy(() =>
+  import('./components/InfoSections').then((m) => ({ default: m.AboutSection }))
+)
+const PricingSection = lazy(() =>
+  import('./components/InfoSections').then((m) => ({ default: m.PricingSection }))
+)
+
+const SectionFallback: React.FC = () => (
+  <div className="flex flex-1 items-center justify-center p-10">
+    <div className="flex items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5 font-mono-code text-xs text-[var(--text-secondary)]">
+      <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)] animate-pulse" />
+      <span>Loading workspace...</span>
+    </div>
+  </div>
+)
 
 export const App: React.FC = () => {
   const {
@@ -33,11 +62,14 @@ export const App: React.FC = () => {
     isPlaying,
     playbackSpeed,
     replayNonce,
+    autoAdvance,
+    soundEnabled,
     searchOpen,
     setSearchOpen,
     mobileLessonsOpen,
     setMobileLessonsOpen,
     progress,
+    applyUrlState,
     selectLesson,
     setStepIndex,
     togglePlaying,
@@ -81,10 +113,48 @@ export const App: React.FC = () => {
     (idx: number) => {
       const targetStep = lesson.steps[idx]
       if (!targetStep) return
+      playTone('step', soundEnabled)
       setStepIndex(idx, lesson.steps.length, lesson.id, targetStep.id)
     },
-    [lesson, setStepIndex]
+    [lesson, setStepIndex, soundEnabled]
   )
+
+  // Browser Back / Forward URL synchronization + Global Cmd/Ctrl+K shortcut
+  useEffect(() => {
+    const onPopState = () => applyUrlState()
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen(!useLabStore.getState().searchOpen)
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('popstate', onPopState)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [applyUrlState, setSearchOpen])
+
+  // Optional Auto-Advance through steps when enabled and playing
+  useEffect(() => {
+    if (activeSection !== 'lab' || !isPlaying || !autoAdvance) return
+    if (currentStepIndex >= lesson.steps.length - 1) return
+
+    const delayMs = Math.round(5500 / playbackSpeed)
+    const timer = window.setTimeout(() => {
+      handleStepChange(currentStepIndex + 1)
+    }, delayMs)
+    return () => window.clearTimeout(timer)
+  }, [
+    activeSection,
+    isPlaying,
+    autoAdvance,
+    playbackSpeed,
+    currentStepIndex,
+    lesson.steps.length,
+    handleStepChange,
+  ])
 
   const filteredCurriculum =
     chapterFilter === 'all'
@@ -199,7 +269,9 @@ export const App: React.FC = () => {
       {/* 30 LESSONS CATALOG VIEW */}
       {activeSection === 'lessons' && (
         <main id="lessons-catalog" className="flex-1 mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 space-y-5">
-          <ProgressTracker onResume={() => setActiveSection('lab')} />
+          <Suspense fallback={<SectionFallback />}>
+            <ProgressTracker onResume={() => setActiveSection('lab')} />
+          </Suspense>
 
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -259,57 +331,77 @@ export const App: React.FC = () => {
 
       {activeSection === 'playground' && (
         <main className="flex-1">
-          <PlaygroundCanvas />
+          <Suspense fallback={<SectionFallback />}>
+            <PlaygroundCanvas />
+          </Suspense>
         </main>
       )}
 
       {activeSection === 'exercises' && (
         <main className="flex-1">
-          <ExercisesSection />
+          <Suspense fallback={<SectionFallback />}>
+            <ExercisesSection />
+          </Suspense>
         </main>
       )}
 
       {activeSection === 'reference' && (
         <main className="flex-1">
-          <ReferenceLibrary />
+          <Suspense fallback={<SectionFallback />}>
+            <ReferenceLibrary />
+          </Suspense>
         </main>
       )}
 
       {activeSection === 'flashcards' && (
         <main className="flex-1">
-          <FlashcardsSection />
+          <Suspense fallback={<SectionFallback />}>
+            <FlashcardsSection />
+          </Suspense>
         </main>
       )}
 
       {activeSection === 'guides' && (
         <main className="flex-1">
-          <CoreGuidesSection />
+          <Suspense fallback={<SectionFallback />}>
+            <CoreGuidesSection />
+          </Suspense>
         </main>
       )}
 
       {activeSection === 'pricing' && (
         <main className="flex-1">
-          <PricingSection onStartFree={() => setActiveSection('lab')} />
+          <Suspense fallback={<SectionFallback />}>
+            <PricingSection onStartFree={() => setActiveSection('lab')} />
+          </Suspense>
         </main>
       )}
 
       {activeSection === 'faq' && (
         <main className="flex-1">
-          <FaqSection />
+          <Suspense fallback={<SectionFallback />}>
+            <FaqSection />
+          </Suspense>
         </main>
       )}
 
       {activeSection === 'about' && (
         <main className="flex-1">
-          <AboutSection onGoLab={() => setActiveSection('lab')} />
+          <Suspense fallback={<SectionFallback />}>
+            <AboutSection onGoLab={() => setActiveSection('lab')} />
+          </Suspense>
         </main>
       )}
 
-      <SearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigateSection={(sec) => setActiveSection(sec)}
-      />
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onNavigateSection={(sec) => setActiveSection(sec)}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

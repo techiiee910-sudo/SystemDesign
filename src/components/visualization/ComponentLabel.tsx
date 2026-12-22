@@ -8,12 +8,36 @@ interface ComponentLabelProps {
 }
 
 const BADGE_STYLE: Record<string, { bg: string; border: string; text: string }> = {
-  request: { bg: '#292315', border: '#E7C86E', text: '#F6E39C' },
-  response: { bg: '#162826', border: '#4EC0B6', text: '#8CE6DE' },
-  success: { bg: '#172922', border: '#65B995', text: '#9BE2C3' },
-  error: { bg: '#301A19', border: '#E16C66', text: '#F4ACA8' },
-  async: { bg: '#241E33', border: '#AD8DF0', text: '#D4C2F8' },
-  neutral: { bg: '#25211F', border: '#5A524B', text: '#D6D0C9' },
+  request: {
+    bg: 'var(--badge-request-bg)',
+    border: 'var(--badge-request-border)',
+    text: 'var(--badge-request-text)',
+  },
+  response: {
+    bg: 'var(--badge-response-bg)',
+    border: 'var(--badge-response-border)',
+    text: 'var(--badge-response-text)',
+  },
+  success: {
+    bg: 'var(--badge-success-bg)',
+    border: 'var(--badge-success-border)',
+    text: 'var(--badge-success-text)',
+  },
+  error: {
+    bg: 'var(--badge-error-bg)',
+    border: 'var(--badge-error-border)',
+    text: 'var(--badge-error-text)',
+  },
+  async: {
+    bg: 'var(--badge-async-bg)',
+    border: 'var(--badge-async-border)',
+    text: 'var(--badge-async-text)',
+  },
+  neutral: {
+    bg: 'var(--badge-neutral-bg)',
+    border: 'var(--badge-neutral-border)',
+    text: 'var(--badge-neutral-text)',
+  },
 }
 
 export const ComponentLabel: React.FC<ComponentLabelProps> = ({
@@ -58,8 +82,8 @@ export const ComponentLabel: React.FC<ComponentLabelProps> = ({
           width="144"
           height={sublabel ? 35 : 22}
           rx="6"
-          fill="rgba(25, 24, 23, 0.88)"
-          stroke="rgba(57, 52, 47, 0.8)"
+          fill="var(--stage-label-bg)"
+          stroke="var(--stage-label-border)"
           strokeWidth="0.9"
         />
         <text
@@ -69,7 +93,7 @@ export const ComponentLabel: React.FC<ComponentLabelProps> = ({
           fontSize="13.5"
           fontFamily="Plus Jakarta Sans, Inter, sans-serif"
           fontWeight="700"
-          fill="#F5F0EA"
+          fill="var(--stage-text-main)"
         >
           {label}
         </text>
@@ -80,7 +104,7 @@ export const ComponentLabel: React.FC<ComponentLabelProps> = ({
             textAnchor="middle"
             fontSize="11"
             fontFamily="JetBrains Mono, monospace"
-            fill="#C7C0B8"
+            fill="var(--stage-text-secondary)"
           >
             {sublabel}
           </text>

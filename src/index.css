@@ -37,6 +37,61 @@
   --signal-error-bg: rgba(176, 56, 50, 0.12);
   --signal-async: #6949B8;
   --signal-async-bg: rgba(105, 73, 184, 0.12);
+
+  /* Visualizer Stage — Light Mode (Crisp White Canvas) */
+  --stage-surface: #FFFFFF;
+  --stage-grid-line: rgba(33, 29, 27, 0.055);
+  --stage-glow-inner: rgba(229, 190, 75, 0.11);
+  --stage-glow-outer: rgba(255, 255, 255, 0);
+  --stage-shadow: rgba(33, 29, 27, 0.16);
+  --stage-conduit: #ECE6DC;
+  --stage-line-active: #C8920E;
+  --stage-line-pulse: #E5B432;
+  --stage-line-error: #C93E37;
+  --stage-line-idle: #9C8A74;
+  --stage-line-dimmed: #D8CFC2;
+  --stage-pill-bg: #FFFFFF;
+  --stage-pill-border: #D8CFC2;
+  --stage-label-bg: rgba(255, 255, 255, 0.94);
+  --stage-label-border: rgba(203, 191, 176, 0.9);
+  --stage-text-main: #211D1B;
+  --stage-text-secondary: #5C544D;
+  --stage-text-muted: #6B635B;
+
+  --zone-request-stroke: rgba(166, 118, 10, 0.42);
+  --zone-request-fill: rgba(229, 190, 75, 0.07);
+  --zone-request-text: #7A5806;
+  --zone-response-stroke: rgba(26, 110, 104, 0.42);
+  --zone-response-fill: rgba(26, 110, 104, 0.055);
+  --zone-response-text: #145E58;
+  --zone-success-stroke: rgba(30, 107, 77, 0.44);
+  --zone-success-fill: rgba(30, 107, 77, 0.06);
+  --zone-success-text: #185A40;
+  --zone-error-stroke: rgba(176, 56, 50, 0.48);
+  --zone-error-fill: rgba(176, 56, 50, 0.065);
+  --zone-error-text: #A12F2A;
+  --zone-async-stroke: rgba(105, 73, 184, 0.44);
+  --zone-async-fill: rgba(105, 73, 184, 0.06);
+  --zone-async-text: #583BA3;
+
+  --badge-request-bg: #FEF6DF;
+  --badge-request-border: #C8920E;
+  --badge-request-text: #7A5806;
+  --badge-response-bg: #E7F6F4;
+  --badge-response-border: #1A6E68;
+  --badge-response-text: #145E58;
+  --badge-success-bg: #E7F5EE;
+  --badge-success-border: #1E6B4D;
+  --badge-success-text: #185A40;
+  --badge-error-bg: #FDECEB;
+  --badge-error-border: #B03832;
+  --badge-error-text: #A12F2A;
+  --badge-async-bg: #F1ECFC;
+  --badge-async-border: #6949B8;
+  --badge-async-text: #583BA3;
+  --badge-neutral-bg: #F4EFE8;
+  --badge-neutral-border: #ACA092;
+  --badge-neutral-text: #4A433D;
 }
 
 .dark {
@@ -74,6 +129,61 @@
   --signal-error-bg: rgba(225, 108, 102, 0.18);
   --signal-async: #AD8DF0;
   --signal-async-bg: rgba(173, 141, 240, 0.16);
+
+  /* Visualizer Stage — Dark Mode */
+  --stage-surface: #171514;
+  --stage-grid-line: rgba(245, 240, 234, 0.048);
+  --stage-glow-inner: rgba(231, 200, 110, 0.14);
+  --stage-glow-outer: rgba(23, 21, 20, 0);
+  --stage-shadow: rgba(0, 0, 0, 0.56);
+  --stage-conduit: #121110;
+  --stage-line-active: #E7C86E;
+  --stage-line-pulse: #F6E39C;
+  --stage-line-error: #E16C66;
+  --stage-line-idle: #8C753A;
+  --stage-line-dimmed: #39342F;
+  --stage-pill-bg: #191817;
+  --stage-pill-border: #39342F;
+  --stage-label-bg: rgba(25, 24, 23, 0.88);
+  --stage-label-border: rgba(57, 52, 47, 0.8);
+  --stage-text-main: #F5F0EA;
+  --stage-text-secondary: #C7C0B8;
+  --stage-text-muted: #AAA39B;
+
+  --zone-request-stroke: rgba(246, 227, 156, 0.38);
+  --zone-request-fill: rgba(231, 200, 110, 0.055);
+  --zone-request-text: #F6E39C;
+  --zone-response-stroke: rgba(78, 192, 182, 0.36);
+  --zone-response-fill: rgba(78, 192, 182, 0.045);
+  --zone-response-text: #6FD8CF;
+  --zone-success-stroke: rgba(101, 185, 149, 0.40);
+  --zone-success-fill: rgba(101, 185, 149, 0.055);
+  --zone-success-text: #87D7B5;
+  --zone-error-stroke: rgba(225, 108, 102, 0.45);
+  --zone-error-fill: rgba(225, 108, 102, 0.06);
+  --zone-error-text: #F4ACA8;
+  --zone-async-stroke: rgba(173, 141, 240, 0.40);
+  --zone-async-fill: rgba(173, 141, 240, 0.055);
+  --zone-async-text: #C8B2F7;
+
+  --badge-request-bg: #292315;
+  --badge-request-border: #E7C86E;
+  --badge-request-text: #F6E39C;
+  --badge-response-bg: #162826;
+  --badge-response-border: #4EC0B6;
+  --badge-response-text: #8CE6DE;
+  --badge-success-bg: #172922;
+  --badge-success-border: #65B995;
+  --badge-success-text: #9BE2C3;
+  --badge-error-bg: #301A19;
+  --badge-error-border: #E16C66;
+  --badge-error-text: #F4ACA8;
+  --badge-async-bg: #241E33;
+  --badge-async-border: #AD8DF0;
+  --badge-async-text: #D4C2F8;
+  --badge-neutral-bg: #25211F;
+  --badge-neutral-border: #5A524B;
+  --badge-neutral-text: #D6D0C9;
 }
 
 * {
@@ -100,13 +210,14 @@ h1, h2, h3, h4, .font-display {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Subtle isometric diamond blueprint grid (consistent crisp dark lab canvas in both Light & Dark themes) */
+/* Subtle isometric diamond blueprint grid (adapts to White in Light Mode & Espresso Dark in Dark Mode) */
 .iso-grid-bg {
-  background-color: #171514;
+  background-color: var(--stage-surface);
   background-image:
-    linear-gradient(26.565deg, rgba(245, 240, 234, 0.048) 1px, transparent 1px),
-    linear-gradient(-26.565deg, rgba(245, 240, 234, 0.048) 1px, transparent 1px);
+    linear-gradient(26.565deg, var(--stage-grid-line) 1px, transparent 1px),
+    linear-gradient(-26.565deg, var(--stage-grid-line) 1px, transparent 1px);
   background-size: 56px 28px;
+  transition: background-color 0.2s ease;
 }
 
 .lab-grid-bg {

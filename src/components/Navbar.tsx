@@ -84,25 +84,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* 1. TOP HEADER – Sticky on Mobile & Desktop */}
         <header className="sticky top-0 z-40 lg:static h-[56px] sm:h-[60px] border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]/95 backdrop-blur-md">
           <div className="flex h-full items-center justify-between gap-2 px-3 sm:px-5">
-            {/* Left: 3D Cube Logo + Brand */}
+            {/* Left: Brand Logo */}
             <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setActiveSection('lab')}
                 className="flex items-center gap-2 sm:gap-2.5 text-left min-w-0 cursor-pointer"
               >
-                <div className="flex h-7 w-7 sm:h-7.5 sm:w-7.5 shrink-0 items-center justify-center rounded-lg bg-[#231F18] border border-[#63532B]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <polygon
-                      points="12,2 21,7 21,17 12,22 3,17 3,7"
-                      stroke="#F6E39C"
-                      strokeWidth="1.9"
-                      fill="#E7C86E"
-                      fillOpacity="0.32"
-                    />
-                    <polyline points="3,7 12,12 21,7" stroke="#F5F0EA" strokeWidth="1.6" />
-                    <line x1="12" y1="12" x2="12" y2="22" stroke="#F5F0EA" strokeWidth="1.6" />
-                  </svg>
+                <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#231F18] border border-[#63532B] shadow-[0_0_12px_rgba(231,200,110,0.28)]">
+                  <img
+                    src="https://ik.imagekit.io/w3msiyg469/Glowing%20S%20Play%20Tech%20Icon.png"
+                    alt="System Design Visualized logo"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
                 <span className="truncate font-display text-[14px] font-bold tracking-tight text-[var(--text-main)] sm:text-base">
                   System Design Visualized
@@ -214,7 +208,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => setAuthModalOpen(true)}
                   className="hidden sm:inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] transition hover:border-[var(--accent-primary)] cursor-pointer"
                 >
-                  Sign in with Google
+                  Learner Profile
                 </button>
               )}
 
@@ -331,7 +325,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className="w-full rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-2.5 text-center text-xs font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] cursor-pointer"
                 >
-                  Sign in with Google
+                  Learner Profile
                 </button>
               )}
             </div>

@@ -5,6 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
+  FastForward,
   HelpCircle,
   Layers,
   Pause,
@@ -12,6 +13,8 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
+  Volume2,
+  VolumeX,
   XCircle,
   ZoomIn,
   ZoomOut,
@@ -22,6 +25,7 @@ import {
   getWaterfallHops,
 } from '../data/studyExtras'
 import { useLabStore } from '../store/useLabStore'
+import { playTone } from '../utils/soundFx'
 import type {
   LanguageCode,
   LessonData,
@@ -62,6 +66,10 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
 }) => {
   const prefersReduced = useReducedMotion() ?? false
   const openReferenceItem = useLabStore((s) => s.openReferenceItem)
+  const autoAdvance = useLabStore((s) => s.autoAdvance)
+  const soundEnabled = useLabStore((s) => s.soundEnabled)
+  const toggleAutoAdvance = useLabStore((s) => s.toggleAutoAdvance)
+  const toggleSoundEnabled = useLabStore((s) => s.toggleSoundEnabled)
   const [toggleOn, setToggleOn] = useState<boolean>(
     step.interactiveToggle?.defaultToggled ?? true
   )
@@ -284,17 +292,17 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
       )}
 
       {/* Maximized Isometric Architecture Stage */}
-      <div className="mx-2 sm:mx-3 mb-1.5 sm:mb-2 flex flex-1 flex-col min-h-[300px] sm:min-h-[395px] rounded-xl border border-[#39342F] iso-grid-bg overflow-hidden shadow-md">
+      <div className="mx-2 sm:mx-3 mb-1.5 sm:mb-2 flex flex-1 flex-col min-h-[300px] sm:min-h-[395px] rounded-xl border border-[var(--border-subtle)] iso-grid-bg overflow-hidden shadow-md">
         {/* Ultra-Slim Single-Row Status Strip */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#39342F] bg-[#191817]/90 px-2.5 py-1 sm:px-3">
-          <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono-code text-[#AAA39B]">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]/95 px-2.5 py-1 sm:px-3">
+          <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono-code text-[var(--text-secondary)]">
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                isPlaying ? 'bg-[#65B995] animate-pulse' : 'bg-[#968F87]'
+                isPlaying ? 'bg-[var(--signal-success)] animate-pulse' : 'bg-[var(--text-muted)]'
               }`}
             />
-            <span className="font-semibold text-[#D7CFC7]">{lesson.dayLabel}</span>
-            <span className="hidden sm:inline text-[#78716A]">·</span>
+            <span className="font-semibold text-[var(--text-main)]">{lesson.dayLabel}</span>
+            <span className="hidden sm:inline text-[var(--text-muted)]">·</span>
             <span className="hidden sm:inline">Tap any node to inspect</span>
           </div>
 
@@ -302,23 +310,23 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         </div>
 
         {/* Live Latency Waterfall Strip (Synced with Step & Cache/Failure State) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2D2824] bg-[#141211]/95 px-2.5 py-1 sm:px-3 text-[10px] font-mono-code">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-panel)]/95 px-2.5 py-1 sm:px-3 text-[10px] font-mono-code">
           <div className="flex flex-1 items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar">
-            <span className="inline-flex items-center gap-1 shrink-0 text-[#AAA39B]">
-              <Clock className="h-2.5 w-2.5 text-[#4EC0B6]" />
+            <span className="inline-flex items-center gap-1 shrink-0 text-[var(--text-secondary)]">
+              <Clock className="h-2.5 w-2.5 text-[var(--signal-response)]" />
               <span>Trace:</span>
             </span>
             {waterfall.hops.map((hop, idx) => {
-              const color = SIGNAL_META[hop.tone].hex
+              const color = SIGNAL_META[hop.tone].cssVar
               return (
                 <React.Fragment key={`${hop.label}-${idx}`}>
-                  {idx > 0 && <span className="text-[#6F6861]">→</span>}
+                  {idx > 0 && <span className="text-[var(--text-muted)]">→</span>}
                   <span
-                    className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 bg-[#1E1C1A] border"
-                    style={{ borderColor: `${color}45` }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 bg-[var(--bg-card)] border"
+                    style={{ borderColor: `color-mix(in srgb, ${color} 40%, transparent)` }}
                   >
                     <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
-                    <span className="text-[#D7CFC7]">{hop.label}</span>
+                    <span className="text-[var(--text-main)]">{hop.label}</span>
                     <span className="font-bold" style={{ color }}>
                       {hop.ms}ms
                     </span>
@@ -328,14 +336,14 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
             })}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="hidden md:inline text-[#8E877E]">{waterfall.note}</span>
+            <span className="hidden md:inline text-[var(--text-muted)]">{waterfall.note}</span>
             <span
               className={`rounded px-1.5 py-0.5 font-bold ${
                 waterfall.totalMs >= 500
-                  ? 'bg-[#E16C66]/20 text-[#F4ACA8]'
+                  ? 'bg-[var(--signal-error-bg)] text-[var(--signal-error)]'
                   : waterfall.totalMs <= 20
-                  ? 'bg-[#65B995]/20 text-[#8CE0BD]'
-                  : 'bg-[#E7C86E]/18 text-[#F6E39C]'
+                  ? 'bg-[var(--signal-success-bg)] text-[var(--signal-success)]'
+                  : 'bg-[var(--signal-request-bg)] text-[var(--signal-request)]'
               }`}
             >
               Total: {waterfall.totalMs >= 1000 ? `${(waterfall.totalMs / 1000).toFixed(1)}s` : `${waterfall.totalMs}ms`}
@@ -352,12 +360,12 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
           }`}
         >
           {/* Floating Stage Zoom Controls (+ / Reset / -) */}
-          <div className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-lg border border-[#39342F] bg-[#191817]/92 p-0.5 shadow-md backdrop-blur-xs">
+          <div className="absolute top-2 right-2 z-10 inline-flex items-center gap-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)]/95 p-0.5 shadow-md backdrop-blur-xs">
             <button
               type="button"
               disabled={stageZoom <= 1}
               onClick={() => updateZoom(stageZoom - 0.3)}
-              className="flex h-6 w-6 items-center justify-center rounded text-[#C7C0B8] hover:bg-[#2D2825] hover:text-[#F5F0EA] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
               aria-label="Zoom out diagram"
               title="Zoom out"
             >
@@ -368,8 +376,8 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
               onClick={() => updateZoom(1)}
               className={`rounded px-1.5 py-0.5 font-mono-code text-[10px] font-bold transition cursor-pointer ${
                 stageZoom > 1.02
-                  ? 'bg-[#E7C86E]/20 text-[#F6E39C]'
-                  : 'text-[#AAA39B] hover:text-[#F5F0EA]'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-light)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
               }`}
               title="Reset zoom to 1x"
             >
@@ -379,7 +387,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
               type="button"
               disabled={stageZoom >= 2.6}
               onClick={() => updateZoom(stageZoom + 0.3)}
-              className="flex h-6 w-6 items-center justify-center rounded text-[#C7C0B8] hover:bg-[#2D2825] hover:text-[#F5F0EA] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              className="flex h-6 w-6 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
               aria-label="Zoom in diagram"
               title="Zoom in (or pinch with 2 fingers)"
             >
@@ -404,8 +412,8 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
             >
               <defs>
                 <radialGradient id="isoCenterGlow" cx="50%" cy="48%" r="55%">
-                  <stop offset="0%" stopColor="rgba(231,200,110,0.14)" />
-                  <stop offset="100%" stopColor="rgba(23,21,20,0)" />
+                  <stop offset="0%" style={{ stopColor: 'var(--stage-glow-inner)' }} />
+                  <stop offset="100%" style={{ stopColor: 'var(--stage-glow-outer)' }} />
                 </radialGradient>
                 <marker
                   id="arrow-active"
@@ -416,7 +424,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                   markerHeight="5.5"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#F6E39C" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--stage-line-active)" />
                 </marker>
                 <marker
                   id="arrow-error"
@@ -427,7 +435,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                   markerHeight="5.5"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#E16C66" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--stage-line-error)" />
                 </marker>
                 <marker
                   id="arrow-idle"
@@ -438,7 +446,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                   markerHeight="5"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#8C753A" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--stage-line-idle)" />
                 </marker>
               </defs>
               <rect x="0" y="0" width="900" height="480" fill="url(#isoCenterGlow)" />
@@ -520,16 +528,25 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                     nodeMap[step.storageGauge.nodeId].y - 82
                   })`}
                 >
-                  <rect x="0" y="0" width="90" height="22" rx="6" fill="#1C1A19" stroke="#E16C66" strokeWidth="1" />
+                  <rect
+                    x="0"
+                    y="0"
+                    width="90"
+                    height="22"
+                    rx="6"
+                    fill="var(--stage-pill-bg)"
+                    stroke="var(--stage-line-error)"
+                    strokeWidth="1"
+                  />
                   <rect
                     x="4"
                     y="13"
                     width={Math.round((82 * step.storageGauge.percent) / 100)}
                     height="5"
                     rx="2.5"
-                    fill={step.storageGauge.status === 'full' ? '#E16C66' : '#65B995'}
+                    fill={step.storageGauge.status === 'full' ? 'var(--signal-error)' : 'var(--signal-success)'}
                   />
-                  <text x="6" y="10" fontSize="8.5" fontFamily="JetBrains Mono, monospace" fill="#F5F0EA">
+                  <text x="6" y="10" fontSize="8.5" fontFamily="JetBrains Mono, monospace" fill="var(--stage-text-main)">
                     {step.storageGauge.label}: {step.storageGauge.percent}%
                   </text>
                 </g>
@@ -543,17 +560,17 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
             const roleInfo = NODE_ROLE_GUIDE[node.type]
             const nodeState = activeSnapshot.nodeStates?.[selectedNodeId] ?? 'idle'
             return (
-              <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 rounded-xl border border-[#4EC0B6]/45 bg-[#191817]/96 px-3.5 py-2.5 text-xs shadow-2xl backdrop-blur-xs space-y-2 max-w-[calc(100%-20px)] sm:max-w-[285px]">
+              <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 rounded-xl border border-[var(--signal-response)]/45 bg-[var(--bg-card)]/96 px-3.5 py-2.5 text-xs shadow-2xl backdrop-blur-xs space-y-2 max-w-[calc(100%-20px)] sm:max-w-[285px]">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="font-display text-[13px] font-bold text-[#F5F0EA]">
+                    <div className="font-display text-[13px] font-bold text-[var(--text-main)]">
                       {node.label}
                     </div>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="font-mono-code text-[10px] text-[#4EC0B6]">
+                      <span className="font-mono-code text-[10px] text-[var(--signal-response)]">
                         {roleInfo?.title ?? node.sublabel ?? node.type}
                       </span>
-                      <span className="rounded bg-[#E7C86E]/18 px-1.5 py-0.5 font-mono-code text-[9.5px] uppercase text-[#F6E39C]">
+                      <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono-code text-[9.5px] uppercase text-[var(--accent-light)]">
                         {nodeState}
                       </span>
                     </div>
@@ -561,7 +578,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedNodeId(null)}
-                    className="rounded px-1.5 py-0.5 font-mono-code text-[10px] text-[#AAA39B] hover:bg-[#2A2623] hover:text-[#F5F0EA] cursor-pointer"
+                    className="rounded px-1.5 py-0.5 font-mono-code text-[10px] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)] cursor-pointer"
                   >
                     ✕
                   </button>
@@ -569,19 +586,19 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
 
                 {roleInfo && (
                   <>
-                    <p className="text-[11.5px] leading-relaxed text-[#D7CFC7]">
+                    <p className="text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
                       {roleInfo.role[language]}
                     </p>
                     <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-                      <div className="rounded-lg border border-[#39342F] bg-[#211F1D] px-2 py-1">
-                        <div className="font-mono-code text-[9px] uppercase text-[#968F87]">Latency</div>
-                        <div className="font-mono-code text-[10.5px] font-semibold text-[#65B995]">
+                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-1">
+                        <div className="font-mono-code text-[9px] uppercase text-[var(--text-muted)]">Latency</div>
+                        <div className="font-mono-code text-[10.5px] font-semibold text-[var(--signal-success)]">
                           {roleInfo.latency}
                         </div>
                       </div>
-                      <div className="rounded-lg border border-[#39342F] bg-[#211F1D] px-2 py-1">
-                        <div className="font-mono-code text-[9px] uppercase text-[#968F87]">Capacity</div>
-                        <div className="font-mono-code text-[10.5px] font-semibold text-[#F6E39C] truncate">
+                      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-1">
+                        <div className="font-mono-code text-[9px] uppercase text-[var(--text-muted)]">Capacity</div>
+                        <div className="font-mono-code text-[10.5px] font-semibold text-[var(--accent-light)] truncate">
                           {roleInfo.throughput}
                         </div>
                       </div>
@@ -590,7 +607,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                       <button
                         type="button"
                         onClick={() => openReferenceItem(roleInfo.refId!)}
-                        className="flex w-full items-center justify-center gap-1 rounded-lg border border-[#4EC0B6]/40 bg-[#4EC0B6]/15 px-2.5 py-1.5 font-mono-code text-[10.5px] font-semibold text-[#6FD8CF] hover:bg-[#4EC0B6]/25 transition cursor-pointer"
+                        className="flex w-full items-center justify-center gap-1 rounded-lg border border-[var(--signal-response)]/40 bg-[var(--signal-response-bg)] px-2.5 py-1.5 font-mono-code text-[10.5px] font-semibold text-[var(--signal-response)] hover:opacity-85 transition cursor-pointer"
                       >
                         <span>Open {roleInfo.refLabel} in Reference</span>
                         <ArrowUpRight className="h-3 w-3" />
@@ -604,21 +621,21 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
 
           {/* "Predict First!" Micro-Challenge on Failure Scenario Steps */}
           {predictChallenge && !predictDismissed && (
-            <div className="absolute bottom-2.5 right-2.5 left-2.5 sm:left-auto sm:bottom-3 sm:right-3 z-20 sm:w-[345px] rounded-xl border border-[#E7C86E]/55 bg-[#1B1917]/96 p-3 shadow-2xl backdrop-blur-xs space-y-2">
+            <div className="absolute bottom-2.5 right-2.5 left-2.5 sm:left-auto sm:bottom-3 sm:right-3 z-20 sm:w-[345px] rounded-xl border border-[var(--accent-border)] bg-[var(--bg-card)]/96 p-3 shadow-2xl backdrop-blur-xs space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#F6E39C]">
-                  <HelpCircle className="h-3.5 w-3.5 text-[#E7C86E]" />
+                <span className="inline-flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-light)]">
+                  <HelpCircle className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                   Predict First! (Active Recall)
                 </span>
                 <button
                   type="button"
                   onClick={() => setPredictDismissed(true)}
-                  className="font-mono-code text-[10px] text-[#AAA39B] hover:text-[#F5F0EA] cursor-pointer"
+                  className="font-mono-code text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-main)] cursor-pointer"
                 >
                   Skip →
                 </button>
               </div>
-              <div className="text-xs font-semibold text-[#F5F0EA] leading-snug">
+              <div className="text-xs font-semibold text-[var(--text-main)] leading-snug">
                 {predictChallenge.question[language]}
               </div>
               <div className="space-y-1">
@@ -627,29 +644,35 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                   const isPicked = predictPicked === idx
                   const isCorrect = idx === predictChallenge.correctIndex
                   let cls =
-                    'border-[#39342F] bg-[#25211F] text-[#D7CFC7] hover:border-[#E7C86E]'
+                    'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-main)] hover:border-[var(--accent-primary)]'
                   if (answered) {
-                    if (isCorrect) cls = 'border-[#65B995]/70 bg-[#65B995]/18 text-[#F5F0EA]'
-                    else if (isPicked) cls = 'border-[#E16C66]/70 bg-[#E16C66]/18 text-[#F5F0EA]'
+                    if (isCorrect) cls = 'border-[var(--signal-success)]/70 bg-[var(--signal-success-bg)] text-[var(--text-main)]'
+                    else if (isPicked) cls = 'border-[var(--signal-error)]/70 bg-[var(--signal-error-bg)] text-[var(--text-main)]'
                   }
                   return (
                     <button
                       key={idx}
                       type="button"
                       disabled={answered}
-                      onClick={() => setPredictPicked(idx)}
+                      onClick={() => {
+                        setPredictPicked(idx)
+                        playTone(
+                          idx === predictChallenge.correctIndex ? 'success' : 'alert',
+                          soundEnabled
+                        )
+                      }}
                       className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition cursor-pointer disabled:cursor-default ${cls}`}
                     >
                       <span>{opt}</span>
-                      {answered && isCorrect && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#65B995]" />}
-                      {answered && isPicked && !isCorrect && <XCircle className="h-3.5 w-3.5 shrink-0 text-[#E16C66]" />}
+                      {answered && isCorrect && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--signal-success)]" />}
+                      {answered && isPicked && !isCorrect && <XCircle className="h-3.5 w-3.5 shrink-0 text-[var(--signal-error)]" />}
                     </button>
                   )
                 })}
               </div>
               {predictPicked !== null && (
-                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#39342F]">
-                  <p className="text-[11px] text-[#8CE0BD] leading-snug flex-1">
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border-subtle)]">
+                  <p className="text-[11px] text-[var(--signal-success)] leading-snug flex-1">
                     {predictChallenge.feedback[language]}
                   </p>
                   <button
@@ -658,7 +681,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                       setPredictDismissed(true)
                       onReplay()
                     }}
-                    className="shrink-0 rounded-md bg-[#E7C86E] px-2.5 py-1 font-mono-code text-[10px] font-bold text-[#191817] hover:bg-[#F2D682] cursor-pointer"
+                    className="shrink-0 rounded-md bg-[var(--accent-primary)] px-2.5 py-1 font-mono-code text-[10px] font-bold text-[#191817] hover:bg-[var(--accent-primary-hover)] cursor-pointer"
                   >
                     Reveal ✓
                   </button>
@@ -669,7 +692,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         </div>
 
         {/* Slim Bottom Visual Action Banner + Compact Controls */}
-        <div className="flex items-center justify-between gap-2 border-t border-[var(--accent-primary)]/25 bg-[#231F14]/95 px-2.5 py-1.5 sm:px-3">
+        <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-panel)]/95 dark:bg-[#231F14]/95 px-2.5 py-1.5 sm:px-3">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${lesson.id}-${step.id}-${toggleOn}-caption`}
@@ -679,25 +702,25 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
               transition={{ duration: 0.2 }}
               className="flex flex-1 items-center gap-2 min-w-0 border-l-2 border-l-[var(--accent-primary)] pl-2"
             >
-              <span className="hidden sm:flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--accent-primary)]/20 text-[#F6E39C]">
+              <span className="hidden sm:flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--accent-soft)] text-[var(--accent-light)]">
                 <Sparkles className="h-3 w-3" />
               </span>
               <div className="min-w-0 leading-snug">
-                <span className="mr-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#F6E39C]">
+                <span className="mr-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-light)]">
                   Step {step.stepNumber}:
                 </span>
-                <span className="text-[11.5px] sm:text-xs font-medium text-[#F5F0EA]">
+                <span className="text-[11.5px] sm:text-xs font-medium text-[var(--text-main)]">
                   {activeSnapshot.visualCaption[language]}
                 </span>
               </div>
             </motion.div>
           </AnimatePresence>
 
-          <div className="inline-flex items-center gap-0.5 rounded-md border border-[#39342F] bg-[#191817]/95 p-0.5 shrink-0">
+          <div className="inline-flex items-center gap-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] p-0.5 shrink-0">
             <button
               type="button"
               onClick={onTogglePlay}
-              className="flex h-6.5 w-6.5 items-center justify-center rounded text-[#F5F0EA] hover:bg-[#2D2825] cursor-pointer transition"
+              className="flex h-6.5 w-6.5 items-center justify-center rounded text-[var(--text-main)] hover:bg-[var(--bg-elevated)] cursor-pointer transition"
               title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
               aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
             >
@@ -706,7 +729,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
             <button
               type="button"
               onClick={onReplay}
-              className="flex h-6.5 w-6.5 items-center justify-center rounded text-[#C7C0B8] hover:bg-[#2D2825] hover:text-[#F5F0EA] cursor-pointer transition"
+              className="flex h-6.5 w-6.5 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)] cursor-pointer transition"
               title="Replay (R)"
               aria-label="Replay step"
             >
@@ -718,10 +741,37 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                 const idx = SPEEDS.indexOf(playbackSpeed)
                 onSpeedChange(SPEEDS[(idx + 1) % SPEEDS.length])
               }}
-              className="rounded px-1.5 py-0.5 font-mono-code text-[10.5px] font-semibold text-[#F6E39C] hover:bg-[#2D2825] cursor-pointer transition"
+              className="rounded px-1.5 py-0.5 font-mono-code text-[10.5px] font-semibold text-[var(--accent-light)] hover:bg-[var(--bg-elevated)] cursor-pointer transition"
               title="Change playback speed"
             >
               {playbackSpeed}x
+            </button>
+            <button
+              type="button"
+              onClick={toggleAutoAdvance}
+              className={`inline-flex h-6.5 items-center gap-1 rounded px-1.5 font-mono-code text-[10px] font-semibold transition cursor-pointer ${
+                autoAdvance
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-light)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]'
+              }`}
+              title={autoAdvance ? 'Auto-advance steps: ON' : 'Auto-advance steps: OFF'}
+              aria-label="Toggle auto-advance steps"
+            >
+              <FastForward className="h-3 w-3" />
+              <span className="hidden sm:inline">Auto</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleSoundEnabled}
+              className={`flex h-6.5 w-6.5 items-center justify-center rounded transition cursor-pointer ${
+                soundEnabled
+                  ? 'text-[var(--signal-response)] hover:bg-[var(--bg-elevated)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-main)]'
+              }`}
+              title={soundEnabled ? 'Sound effects: ON' : 'Sound effects: OFF'}
+              aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            >
+              {soundEnabled ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
             </button>
           </div>
         </div>

@@ -16,6 +16,84 @@ export type ActiveSection =
   | 'faq'
   | 'about'
 
+const VALID_SECTIONS: ActiveSection[] = [
+  'lab',
+  'lessons',
+  'playground',
+  'exercises',
+  'flashcards',
+  'guides',
+  'reference',
+  'pricing',
+  'faq',
+  'about',
+]
+
+function isValidLessonId(id: string | null): id is string {
+  return !!id && /^day-(0[1-9]|[12]\d|30)$/.test(id)
+}
+
+function readUrlState(): {
+  section?: ActiveSection
+  lessonId?: string
+  stepIndex?: number
+} {
+  if (typeof window === 'undefined') return {}
+  const params = new URLSearchParams(window.location.search)
+  const rawSection = params.get('section') as ActiveSection | null
+  const rawLesson = params.get('lesson')
+  const rawStep = params.get('step')
+  const hasPg = params.has('pg')
+
+  const section =
+    rawSection && VALID_SECTIONS.includes(rawSection)
+      ? rawSection
+      : hasPg
+      ? 'playground'
+      : undefined
+  const lessonId = isValidLessonId(rawLesson) ? rawLesson : undefined
+  const parsedStep = rawStep ? Number.parseInt(rawStep, 10) : NaN
+  const stepIndex =
+    Number.isFinite(parsedStep) && parsedStep >= 1 && parsedStep <= 7
+      ? parsedStep - 1
+      : undefined
+
+  return { section, lessonId, stepIndex }
+}
+
+function syncUrlState(
+  section: ActiveSection,
+  lessonId: string,
+  stepIndex: number,
+  replace = false
+) {
+  if (typeof window === 'undefined') return
+  const url = new URL(window.location.href)
+  const params = url.searchParams
+
+  params.set('section', section)
+  if (section === 'lab') {
+    params.set('lesson', lessonId)
+    params.set('step', String(stepIndex + 1))
+  } else {
+    params.delete('lesson')
+    params.delete('step')
+  }
+  if (section !== 'playground') {
+    params.delete('pg')
+  }
+
+  const nextUrl = `${url.pathname}?${params.toString()}${url.hash}`
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  if (nextUrl === currentUrl) return
+
+  if (replace) {
+    window.history.replaceState(null, '', nextUrl)
+  } else {
+    window.history.pushState(null, '', nextUrl)
+  }
+}
+
 export interface UserMeta {
   theme: 'dark' | 'light'
   language: LanguageCode
@@ -24,6 +102,8 @@ export interface UserMeta {
   lastActiveDate: string
   userName: string | null
   userEmail: string | null
+  autoAdvance?: boolean
+  soundEnabled?: boolean
 }
 
 function getTodayIso(): string {
@@ -46,13 +126,15 @@ function loadMeta(): UserMeta {
     const raw = localStorage.getItem(STORAGE_KEY_META)
     if (!raw) {
       return {
-        theme: 'dark',
+        theme: 'light',
         language: 'tenglish',
         currentLessonId: 'day-01',
         streakDays: 1,
         lastActiveDate: today,
         userName: null,
         userEmail: null,
+        autoAdvance: false,
+        soundEnabled: true,
       }
     }
     const parsed = JSON.parse(raw) as Partial<UserMeta>
@@ -68,23 +150,27 @@ function loadMeta(): UserMeta {
       }
     }
     return {
-      theme: parsed.theme === 'light' ? 'light' : 'dark',
+      theme: parsed.theme === 'dark' ? 'dark' : 'light',
       language: parsed.language === 'en' ? 'en' : 'tenglish',
       currentLessonId: parsed.currentLessonId ?? 'day-01',
       streakDays: streak,
       lastActiveDate: today,
       userName: parsed.userName ?? null,
       userEmail: parsed.userEmail ?? null,
+      autoAdvance: parsed.autoAdvance ?? false,
+      soundEnabled: parsed.soundEnabled ?? true,
     }
   } catch {
     return {
-      theme: 'dark',
+      theme: 'light',
       language: 'tenglish',
       currentLessonId: 'day-01',
       streakDays: 1,
       lastActiveDate: today,
       userName: null,
       userEmail: null,
+      autoAdvance: false,
+      soundEnabled: true,
     }
   }
 }
@@ -114,6 +200,8 @@ interface LabStore {
   isPlaying: boolean
   playbackSpeed: 0.5 | 1 | 1.5 | 2
   replayNonce: number
+  autoAdvance: boolean
+  soundEnabled: boolean
   searchOpen: boolean
   mobileLessonsOpen: boolean
   highlightedRefId: string | null
@@ -126,6 +214,7 @@ interface LabStore {
   toggleTheme: () => void
   setLanguage: (lang: LanguageCode) => void
   setActiveSection: (section: ActiveSection) => void
+  applyUrlState: () => void
   openReferenceItem: (refId: string) => void
   clearHighlightedRef: () => void
   selectLesson: (lessonId: string, stepIndex?: number) => void
@@ -133,6 +222,8 @@ interface LabStore {
   setIsPlaying: (playing: boolean) => void
   togglePlaying: () => void
   setPlaybackSpeed: (speed: 0.5 | 1 | 1.5 | 2) => void
+  toggleAutoAdvance: () => void
+  toggleSoundEnabled: () => void
   triggerReplay: () => void
   setSearchOpen: (open: boolean) => void
   setMobileLessonsOpen: (open: boolean) => void
@@ -145,10 +236,22 @@ interface LabStore {
 
 const initialMeta = loadMeta()
 const initialProgress = loadProgress()
+const initialUrl = readUrlState()
+const initialLessonId = initialUrl.lessonId ?? initialMeta.currentLessonId
+const initialSection: ActiveSection = initialUrl.section ?? (initialUrl.lessonId ? 'lab' : 'lab')
+const initialStepIndex =
+  initialUrl.stepIndex ?? initialProgress[initialLessonId]?.lastStepIndex ?? 0
 
-if (typeof document !== 'undefined') {
-  document.documentElement.classList.toggle('dark', initialMeta.theme === 'dark')
+function applyThemeToDocument(theme: 'dark' | 'light') {
+  if (typeof document === 'undefined') return
+  document.documentElement.classList.toggle('dark', theme === 'dark')
+  const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+  if (metaThemeColor) {
+    metaThemeColor.setAttribute('content', theme === 'dark' ? '#191817' : '#FAF6F0')
+  }
 }
+
+applyThemeToDocument(initialMeta.theme)
 
 function extractMeta(state: LabStore): UserMeta {
   return {
@@ -159,18 +262,22 @@ function extractMeta(state: LabStore): UserMeta {
     lastActiveDate: getTodayIso(),
     userName: state.userName,
     userEmail: state.userEmail,
+    autoAdvance: state.autoAdvance,
+    soundEnabled: state.soundEnabled,
   }
 }
 
 export const useLabStore = create<LabStore>((set, get) => ({
   theme: initialMeta.theme,
   language: initialMeta.language,
-  activeSection: 'lab',
-  currentLessonId: initialMeta.currentLessonId,
-  currentStepIndex: initialProgress[initialMeta.currentLessonId]?.lastStepIndex ?? 0,
+  activeSection: initialSection,
+  currentLessonId: initialLessonId,
+  currentStepIndex: initialStepIndex,
   isPlaying: true,
   playbackSpeed: 1,
   replayNonce: 0,
+  autoAdvance: initialMeta.autoAdvance ?? false,
+  soundEnabled: initialMeta.soundEnabled ?? true,
   searchOpen: false,
   mobileLessonsOpen: false,
   highlightedRefId: null,
@@ -180,7 +287,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
   progress: initialProgress,
 
   setTheme: (theme) => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
+    applyThemeToDocument(theme)
     set({ theme })
     persistMeta(extractMeta(get()))
   },
@@ -196,11 +303,35 @@ export const useLabStore = create<LabStore>((set, get) => ({
   },
 
   setActiveSection: (activeSection) => {
-    set({ activeSection, highlightedRefId: activeSection === 'reference' ? get().highlightedRefId : null })
+    const state = get()
+    set({
+      activeSection,
+      highlightedRefId: activeSection === 'reference' ? state.highlightedRefId : null,
+    })
+    syncUrlState(activeSection, state.currentLessonId, state.currentStepIndex)
+  },
+
+  applyUrlState: () => {
+    const urlState = readUrlState()
+    const current = get()
+    const nextSection = urlState.section ?? 'lab'
+    const nextLesson = urlState.lessonId ?? current.currentLessonId
+    const nextStep =
+      urlState.stepIndex ??
+      current.progress[nextLesson]?.lastStepIndex ??
+      0
+    set({
+      activeSection: nextSection,
+      currentLessonId: nextLesson,
+      currentStepIndex: nextStep,
+      highlightedRefId: null,
+    })
   },
 
   openReferenceItem: (refId) => {
+    const state = get()
     set({ activeSection: 'reference', highlightedRefId: refId })
+    syncUrlState('reference', state.currentLessonId, state.currentStepIndex)
   },
 
   clearHighlightedRef: () => set({ highlightedRefId: null }),
@@ -218,6 +349,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
       highlightedRefId: null,
     })
     persistMeta(extractMeta(get()))
+    syncUrlState('lab', lessonId, targetIndex)
   },
 
   setStepIndex: (index, totalSteps, lessonId, stepId) => {
@@ -243,11 +375,20 @@ export const useLabStore = create<LabStore>((set, get) => ({
       progress: nextProgress,
     })
     persistProgress(nextProgress)
+    syncUrlState(get().activeSection, lessonId, clamped, true)
   },
 
   setIsPlaying: (isPlaying) => set({ isPlaying }),
   togglePlaying: () => set((s) => ({ isPlaying: !s.isPlaying })),
   setPlaybackSpeed: (playbackSpeed) => set({ playbackSpeed }),
+  toggleAutoAdvance: () => {
+    set((s) => ({ autoAdvance: !s.autoAdvance }))
+    persistMeta(extractMeta(get()))
+  },
+  toggleSoundEnabled: () => {
+    set((s) => ({ soundEnabled: !s.soundEnabled }))
+    persistMeta(extractMeta(get()))
+  },
   triggerReplay: () => set((s) => ({ replayNonce: s.replayNonce + 1, isPlaying: true })),
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   setMobileLessonsOpen: (mobileLessonsOpen) => set({ mobileLessonsOpen }),

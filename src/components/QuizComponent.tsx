@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight, Award, CheckCircle2, HelpCircle, Share2, Sparkles, XCircle } from 'lucide-react'
 import type { LanguageCode, QuizQuestion } from '../types/lesson'
 import { useLabStore } from '../store/useLabStore'
+import { playTone } from '../utils/soundFx'
 
 interface QuizComponentProps {
   lessonId: string
@@ -19,7 +20,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({
   onNextLesson,
   nextLessonTopic,
 }) => {
-  const { recordQuizScore, progress } = useLabStore()
+  const { recordQuizScore, progress, soundEnabled } = useLabStore()
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [submitted, setSubmitted] = useState(false)
   const [copiedBadge, setCopiedBadge] = useState(false)
@@ -35,6 +36,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({
   const handleSubmit = () => {
     setSubmitted(true)
     recordQuizScore(lessonId, score, questions.length)
+    playTone(score >= Math.ceil(questions.length / 2) ? 'success' : 'alert', soundEnabled)
   }
 
   const handleRetry = () => {

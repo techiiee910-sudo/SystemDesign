@@ -61,9 +61,25 @@ export const DataPacket: React.FC<DataPacketProps> = ({
     const mid = evalQuadBezier(start, end, signedCurve, 0.5)
     return (
       <g transform={`translate(${mid.x}, ${mid.y})`}>
-        <circle r="6" fill={meta.hex} />
-        <rect x="-38" y="-24" width="76" height="17" rx="8.5" fill="#191817" stroke={meta.hex} strokeWidth="1" />
-        <text x="0" y="-12" textAnchor="middle" fontSize="9.8" fontFamily="JetBrains Mono, monospace" fill={meta.hex}>
+        <circle r="6" fill={meta.cssVar} />
+        <rect
+          x="-38"
+          y="-24"
+          width="76"
+          height="17"
+          rx="8.5"
+          fill="var(--stage-pill-bg)"
+          stroke={meta.cssVar}
+          strokeWidth="1"
+        />
+        <text
+          x="0"
+          y="-12"
+          textAnchor="middle"
+          fontSize="9.8"
+          fontFamily="JetBrains Mono, monospace"
+          fill={meta.cssVar}
+        >
           {packet.label}
         </text>
       </g>
@@ -96,9 +112,9 @@ export const DataPacket: React.FC<DataPacketProps> = ({
         ease: 'easeInOut',
       }}
     >
-      <circle r="14" fill={meta.hex} opacity="0.18" />
-      <circle r="9" fill={meta.hex} opacity="0.34" />
-      <circle r="6" fill={meta.hex} stroke="#191817" strokeWidth="1.6" />
+      <circle r="14" fill={meta.cssVar} opacity="0.18" />
+      <circle r="9" fill={meta.cssVar} opacity="0.34" />
+      <circle r="6" fill={meta.cssVar} stroke="var(--stage-surface)" strokeWidth="1.6" />
       <g transform={`translate(0, ${pillYOffset})`}>
         <rect
           x="-46"
@@ -106,9 +122,9 @@ export const DataPacket: React.FC<DataPacketProps> = ({
           width="92"
           height="20"
           rx="10"
-          fill="#191817"
+          fill="var(--stage-pill-bg)"
           fillOpacity="0.96"
-          stroke={meta.hex}
+          stroke={meta.cssVar}
           strokeWidth="1.25"
         />
         <text
@@ -118,7 +134,7 @@ export const DataPacket: React.FC<DataPacketProps> = ({
           fontSize="10.5"
           fontFamily="JetBrains Mono, monospace"
           fontWeight="700"
-          fill={meta.hex}
+          fill={meta.cssVar}
         >
           {packet.bounceBack ? `${packet.label} → ${packet.bounceLabel ?? 'Err'}` : packet.label}
         </text>

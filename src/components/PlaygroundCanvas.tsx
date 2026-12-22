@@ -1,16 +1,19 @@
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   AlertTriangle,
   CheckCircle2,
+  Download,
   Flame,
   Gauge,
   Link2,
   Play,
   Plus,
   RotateCcw,
+  Share2,
   Sparkles,
   Trash2,
+  Upload,
   Wrench,
   Zap,
 } from 'lucide-react'
@@ -101,6 +104,60 @@ const PRESETS: Record<
   },
 }
 
+interface PlaygroundPayload {
+  nodes: PlaygroundNode[]
+  edges: PlaygroundEdge[]
+  trafficRps?: number
+}
+
+function encodePlaygroundPayload(payload: PlaygroundPayload): string {
+  const json = JSON.stringify(payload)
+  const bytes = new TextEncoder().encode(json)
+  let bin = ''
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i])
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function decodePlaygroundPayload(encoded: string): PlaygroundPayload | null {
+  try {
+    const b64 = encoded.replace(/-/g, '+').replace(/_/g, '/')
+    const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4))
+    const bin = atob(b64 + pad)
+    const bytes = new Uint8Array(bin.length)
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i)
+    }
+    const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Partial<PlaygroundPayload>
+    if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) return null
+    const validNodes = parsed.nodes.filter(
+      (n): n is PlaygroundNode =>
+        !!n &&
+        typeof n.id === 'string' &&
+        typeof n.type === 'string' &&
+        typeof n.label === 'string' &&
+        typeof n.x === 'number' &&
+        typeof n.y === 'number'
+    )
+    const validEdges = parsed.edges.filter(
+      (e): e is PlaygroundEdge =>
+        !!e &&
+        typeof e.id === 'string' &&
+        typeof e.from === 'string' &&
+        typeof e.to === 'string'
+    )
+    if (validNodes.length === 0) return null
+    return {
+      nodes: validNodes,
+      edges: validEdges,
+      trafficRps: typeof parsed.trafficRps === 'number' ? parsed.trafficRps : 2500,
+    }
+  } catch {
+    return null
+  }
+}
+
 export const PlaygroundCanvas: React.FC = () => {
   const language = useLabStore((s) => s.language)
   const [nodes, setNodes] = useState<PlaygroundNode[]>(PRESETS.starter.nodes)
@@ -113,9 +170,27 @@ export const PlaygroundCanvas: React.FC = () => {
   const [simTick, setSimTick] = useState(0)
   const [trafficRps, setTrafficRps] = useState(2500)
   const [activeChallengeId, setActiveChallengeId] = useState<string | null>(null)
+  const [shareCopied, setShareCopied] = useState(false)
+  const [importError, setImportError] = useState<string | null>(null)
 
   const svgRef = useRef<SVGSVGElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const draggingIdRef = useRef<string | null>(null)
+
+  // Hydrate shared playground layout from ?pg=... URL parameter if present
+  useEffect(() => {
+    const pgParam = new URLSearchParams(window.location.search).get('pg')
+    if (!pgParam) return
+    const decoded = decodePlaygroundPayload(pgParam)
+    if (decoded) {
+      setNodes(decoded.nodes)
+      setEdges(decoded.edges)
+      if (typeof decoded.trafficRps === 'number') {
+        setTrafficRps(Math.max(100, Math.min(100000, decoded.trafficRps)))
+      }
+      setActiveChallengeId(null)
+    }
+  }, [])
 
   const nodeMap = useMemo(
     () => Object.fromEntries(nodes.map((n) => [n.id, n])),
@@ -243,6 +318,65 @@ export const PlaygroundCanvas: React.FC = () => {
   const resetPlayground = () => {
     loadPreset('starter')
     setConnectMode(false)
+    setImportError(null)
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('pg')) {
+      url.searchParams.delete('pg')
+      window.history.replaceState(null, '', `${url.pathname}?${url.searchParams.toString()}`)
+    }
+  }
+
+  const handleSharePlayground = () => {
+    const encoded = encodePlaygroundPayload({ nodes, edges, trafficRps })
+    const url = new URL(window.location.href)
+    url.searchParams.set('section', 'playground')
+    url.searchParams.set('pg', encoded)
+    const shareUrl = url.toString()
+    window.history.replaceState(null, '', `${url.pathname}?${url.searchParams.toString()}`)
+    navigator.clipboard?.writeText(shareUrl)
+    setShareCopied(true)
+    setTimeout(() => setShareCopied(false), 1800)
+  }
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify({ nodes, edges, trafficRps }, null, 2)], {
+      type: 'application/json',
+    })
+    const href = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = href
+    a.download = 'system-architecture-playground.json'
+    a.click()
+    URL.revokeObjectURL(href)
+  }
+
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as Partial<PlaygroundPayload>
+        if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges) || parsed.nodes.length === 0) {
+          setImportError('Invalid JSON architecture file.')
+          return
+        }
+        setNodes(parsed.nodes)
+        setEdges(parsed.edges)
+        if (typeof parsed.trafficRps === 'number') {
+          setTrafficRps(Math.max(100, Math.min(100000, parsed.trafficRps)))
+        }
+        setActiveChallengeId(null)
+        setSelectedNodeId(null)
+        setFailedNodeId(null)
+        setImportError(null)
+        setSimTick((t) => t + 1)
+      } catch {
+        setImportError('Could not parse JSON file.')
+      }
+    }
+    reader.readAsText(file)
   }
 
   const traceSummary = useMemo(() => {
@@ -407,6 +541,43 @@ export const PlaygroundCanvas: React.FC = () => {
 
           <button
             type="button"
+            onClick={handleSharePlayground}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-main)] hover:border-[var(--accent-primary)] cursor-pointer"
+            title="Copy shareable playground URL"
+          >
+            <Share2 className="h-3.5 w-3.5 text-[var(--accent-light)]" />
+            <span>{shareCopied ? 'Link Copied ✓' : 'Share'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportJson}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
+            title="Export architecture as JSON"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Export</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
+            title="Import architecture JSON"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Import</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleImportJson}
+            className="hidden"
+          />
+
+          <button
+            type="button"
             onClick={resetPlayground}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-main)] cursor-pointer"
           >
@@ -415,6 +586,12 @@ export const PlaygroundCanvas: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {importError && (
+        <div className="rounded-xl border border-[#E16C66]/45 bg-[var(--signal-error-bg)] px-3.5 py-2 text-xs font-medium text-[var(--signal-error)]">
+          {importError}
+        </div>
+      )}
 
       {/* TRAFFIC RPS SLIDER + FIX BROKEN SYSTEM CHALLENGES STRIP */}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5 sm:p-4">
@@ -589,7 +766,13 @@ export const PlaygroundCanvas: React.FC = () => {
                       y1={a.y}
                       x2={b.x}
                       y2={b.y}
-                      stroke={isFaultEdge ? '#E16C66' : simRunning ? '#E7C86E' : '#584F48'}
+                      stroke={
+                        isFaultEdge
+                          ? 'var(--stage-line-error)'
+                          : simRunning
+                          ? 'var(--stage-line-active)'
+                          : 'var(--stage-line-idle)'
+                      }
                       strokeWidth={simRunning ? 2.4 : 1.6}
                       strokeDasharray={simRunning ? '8 5' : undefined}
                     />
@@ -598,7 +781,7 @@ export const PlaygroundCanvas: React.FC = () => {
                         <motion.circle
                           key={`${edge.id}-req-${simTick}`}
                           r="6"
-                          fill={isFaultEdge ? '#E16C66' : '#F6E39C'}
+                          fill={isFaultEdge ? 'var(--stage-line-error)' : 'var(--stage-line-active)'}
                           initial={{ cx: a.x, cy: a.y, opacity: 0.95 }}
                           animate={{ cx: [a.x, b.x], cy: [a.y, b.y], opacity: [0.2, 1, 0.2] }}
                           transition={{ repeat: Infinity, duration: traceSummary.packetDuration, ease: 'easeInOut' }}
@@ -607,7 +790,7 @@ export const PlaygroundCanvas: React.FC = () => {
                           <motion.circle
                             key={`${edge.id}-res-${simTick}`}
                             r="5"
-                            fill="#4EC0B6"
+                            fill="var(--signal-response)"
                             initial={{ cx: b.x, cy: b.y, opacity: 0.9 }}
                             animate={{ cx: [b.x, a.x], cy: [b.y, a.y], opacity: [0.2, 1, 0.2] }}
                             transition={{

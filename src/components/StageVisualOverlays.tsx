@@ -10,29 +10,29 @@ interface StageSvgZonesProps {
 
 const ZONE_TONES: Record<SignalType, { stroke: string; fill: string; text: string }> = {
   request: {
-    stroke: 'rgba(246, 227, 156, 0.38)',
-    fill: 'rgba(231, 200, 110, 0.055)',
-    text: '#F6E39C',
+    stroke: 'var(--zone-request-stroke)',
+    fill: 'var(--zone-request-fill)',
+    text: 'var(--zone-request-text)',
   },
   response: {
-    stroke: 'rgba(78, 192, 182, 0.36)',
-    fill: 'rgba(78, 192, 182, 0.045)',
-    text: '#6FD8CF',
+    stroke: 'var(--zone-response-stroke)',
+    fill: 'var(--zone-response-fill)',
+    text: 'var(--zone-response-text)',
   },
   success: {
-    stroke: 'rgba(101, 185, 149, 0.40)',
-    fill: 'rgba(101, 185, 149, 0.055)',
-    text: '#87D7B5',
+    stroke: 'var(--zone-success-stroke)',
+    fill: 'var(--zone-success-fill)',
+    text: 'var(--zone-success-text)',
   },
   error: {
-    stroke: 'rgba(225, 108, 102, 0.45)',
-    fill: 'rgba(225, 108, 102, 0.06)',
-    text: '#F4ACA8',
+    stroke: 'var(--zone-error-stroke)',
+    fill: 'var(--zone-error-fill)',
+    text: 'var(--zone-error-text)',
   },
   async: {
-    stroke: 'rgba(173, 141, 240, 0.40)',
-    fill: 'rgba(173, 141, 240, 0.055)',
-    text: '#C8B2F7',
+    stroke: 'var(--zone-async-stroke)',
+    fill: 'var(--zone-async-fill)',
+    text: 'var(--zone-async-text)',
   },
 }
 
@@ -66,7 +66,7 @@ export const StageSvgZones: React.FC<StageSvgZonesProps> = ({ lessonId, phase })
               width={pillW}
               height="16"
               rx="5"
-              fill="#171514"
+              fill="var(--stage-surface)"
               stroke={style.stroke}
               strokeWidth="0.9"
             />
@@ -101,12 +101,12 @@ export const StageHudOverlays: React.FC<StageHudOverlaysProps> = ({ lessonId, ph
   return (
     <div className="flex items-center justify-end gap-1.5 min-w-0">
       {/* Compact Color Dots Legend (wide screens only so top bar stays 1 sleek row) */}
-      <div className="hidden 2xl:flex items-center gap-2 rounded-md border border-[#39342F] bg-[#191817]/90 px-2 py-0.5">
+      <div className="hidden 2xl:flex items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)]/95 px-2 py-0.5">
         {SIGNAL_ORDER.map((sig) => {
           const s = SIGNAL_META[sig]
           return (
-            <span key={sig} className="inline-flex items-center gap-1 text-[10px] text-[#D7CFC7]">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: s.hex }} />
+            <span key={sig} className="inline-flex items-center gap-1 text-[10px] text-[var(--text-main)]">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: s.cssVar }} />
               <span className="font-mono-code">
                 {sig === 'error' ? 'Error' : sig === 'async' ? 'Async' : s.label}
               </span>
@@ -122,11 +122,11 @@ export const StageHudOverlays: React.FC<StageHudOverlaysProps> = ({ lessonId, ph
           return (
             <div
               key={m.label}
-              className={`${idx > 0 ? 'hidden sm:flex' : 'flex'} items-center gap-1 rounded border bg-[#191817]/92 px-1.5 py-0.5 text-[10px] whitespace-nowrap`}
-              style={{ borderColor: `${s.hex}55` }}
+              className={`${idx > 0 ? 'hidden sm:flex' : 'flex'} items-center gap-1 rounded border bg-[var(--bg-card)]/95 px-1.5 py-0.5 text-[10px] whitespace-nowrap`}
+              style={{ borderColor: `color-mix(in srgb, ${s.cssVar} 42%, transparent)` }}
             >
-              <span className="text-[#AAA39B]">{m.label}:</span>
-              <span className="font-mono-code font-bold" style={{ color: s.hex }}>
+              <span className="text-[var(--text-secondary)]">{m.label}:</span>
+              <span className="font-mono-code font-bold" style={{ color: s.cssVar }}>
                 {m.value}
               </span>
             </div>
@@ -136,11 +136,11 @@ export const StageHudOverlays: React.FC<StageHudOverlaysProps> = ({ lessonId, ph
 
       {/* Concept Comparison Quick-Card Pill (ultra-wide only) */}
       {meta?.widget && (
-        <div className="hidden 2xl:flex items-center gap-1.5 rounded border border-[#39342F] bg-[#191817]/92 px-2 py-0.5">
-          <span className="font-mono-code text-[9.5px] font-bold uppercase text-[#F6E39C]">
+        <div className="hidden 2xl:flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-card)]/95 px-2 py-0.5">
+          <span className="font-mono-code text-[9.5px] font-bold uppercase text-[var(--accent-light)]">
             {meta.widget.title}:
           </span>
-          <span className="font-mono-code text-[10px] text-[#D7CFC7]">
+          <span className="font-mono-code text-[10px] text-[var(--text-main)]">
             {meta.widget.items[0]?.label}
           </span>
         </div>
