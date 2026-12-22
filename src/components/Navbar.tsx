@@ -81,17 +81,18 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <div className="sticky top-0 z-40 bg-[var(--bg-main)]">
-        {/* 1. TOP HEADER – 60PX */}
-        <header className="h-[60px] border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]">
-          <div className="flex h-full items-center justify-between gap-3 px-4 sm:px-5">
-            {/* Left: Small 3D cube-inspired logo + System Design Visualized */}
-            <div className="flex items-center gap-2.5">
+      <div className="lg:sticky lg:top-0 lg:z-40 bg-[var(--bg-main)]">
+        {/* 1. TOP HEADER – Sticky on Mobile & Desktop */}
+        <header className="sticky top-0 z-40 lg:static h-[56px] sm:h-[60px] border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]/95 backdrop-blur-md">
+          <div className="flex h-full items-center justify-between gap-2 px-3 sm:px-5">
+            {/* Left: Sidebar trigger (mobile) + 3D Cube Logo + Brand */}
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={onOpenMobileSidebar}
-                className="flex lg:hidden h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] cursor-pointer"
+                className="flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent-primary)] transition cursor-pointer"
                 aria-label="Open course sidebar"
+                title="Browse 30 lessons"
               >
                 <PanelLeftOpen className="h-4 w-4 text-[var(--accent-light)]" />
               </button>
@@ -99,10 +100,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveSection('lab')}
-                className="flex items-center gap-2.5 text-left cursor-pointer"
+                className="flex items-center gap-2 sm:gap-2.5 text-left min-w-0 cursor-pointer"
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-primary)]/18 border border-[var(--accent-border)]">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <div className="flex h-7 w-7 sm:h-7.5 sm:w-7.5 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)]/18 border border-[var(--accent-border)]">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <polygon
                       points="12,2 21,7 21,17 12,22 3,17 3,7"
                       stroke="#F6E39C"
@@ -114,20 +115,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <line x1="12" y1="12" x2="12" y2="22" stroke="#F5F0EA" strokeWidth="1.6" />
                   </svg>
                 </div>
-                <span className="font-display text-[15px] font-bold tracking-tight text-[var(--text-main)] sm:text-base">
+                <span className="truncate font-display text-[14.5px] font-bold tracking-tight text-[var(--text-main)] sm:text-base">
                   System Design Visualized
                 </span>
               </button>
             </div>
 
-            {/* Center Navigation */}
+            {/* Center Navigation (Desktop) */}
             <nav className="hidden lg:flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setActiveSection('lab')}
                 className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
                   activeTopTab === 'lab'
-                    ? 'border border-[var(--accent-border)] bg-[#302918] text-[#F5F0EA]'
+                    ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                 }`}
               >
@@ -138,7 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleTopNav('guides')}
                 className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
                   activeSection === 'guides'
-                    ? 'border border-[var(--accent-border)] bg-[#302918] text-[#F5F0EA]'
+                    ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                 }`}
               >
@@ -149,7 +150,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleTopNav('lessons')}
                 className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
                   activeSection === 'lessons'
-                    ? 'border border-[var(--accent-border)] bg-[#302918] text-[#F5F0EA]'
+                    ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                 }`}
               >
@@ -160,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleTopNav('faq')}
                 className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
                   activeSection === 'faq'
-                    ? 'border border-[var(--accent-border)] bg-[#302918] text-[#F5F0EA]'
+                    ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                 }`}
               >
@@ -171,7 +172,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleTopNav('about')}
                 className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
                   activeSection === 'about'
-                    ? 'border border-[var(--accent-border)] bg-[#302918] text-[#F5F0EA]'
+                    ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                 }`}
               >
@@ -179,8 +180,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </nav>
 
-            {/* Right: Progress + Pricing + Sign in with Google */}
-            <div className="flex items-center gap-2.5">
+            {/* Right: Mobile Search/Theme quick buttons + Desktop Progress/Pricing/Sign-in */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <div
                 className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 font-mono-code text-[11px] font-semibold text-[var(--accent-light)]"
                 title="Completed lessons & streak"
@@ -194,7 +195,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleTopNav('pricing')}
-                className={`hidden sm:inline-block text-[13px] font-medium transition cursor-pointer ${
+                className={`hidden lg:inline-block text-[13px] font-medium transition cursor-pointer ${
                   activeSection === 'pricing'
                     ? 'text-[var(--accent-light)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
@@ -222,97 +223,136 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="hidden sm:inline-flex items-center rounded-md border border-[#63532B] bg-[#2C2617] px-3.5 py-1.5 text-[13px] font-medium text-[#F5F0EA] transition hover:border-[var(--accent-primary)] hover:bg-[#3A321E] cursor-pointer"
+                  className="hidden sm:inline-flex items-center rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] transition hover:border-[var(--accent-primary)] cursor-pointer"
                 >
                   Sign in with Google
                 </button>
               )}
 
+              {/* Quick Search button on mobile */}
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                className="flex sm:hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
+                aria-label="Search lessons"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
-                className="flex lg:hidden h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] cursor-pointer"
+                className="flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent-primary)] cursor-pointer"
                 aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
             </div>
           </div>
-        </header>
 
-        {/* Mobile Header Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-4 py-3 space-y-2">
-            <div className="grid grid-cols-2 gap-1.5">
-              {(
-                [
-                  ['lab', 'Interactive Lab'],
-                  ['guides', 'Core Guides'],
-                  ['faq', 'FAQ'],
-                  ['about', 'About'],
-                  ['pricing', 'Pricing'],
-                ] as [ActiveSection, string][]
-              ).map(([sec, label]) => (
-                <button
-                  key={sec}
-                  type="button"
-                  onClick={() => {
-                    setActiveSection(sec)
-                    setMobileMenuOpen(false)
-                  }}
-                  className={`rounded-md px-3 py-2 text-left text-xs font-medium cursor-pointer ${
-                    activeSection === sec
-                      ? 'border border-[var(--accent-border)] bg-[#302918] text-[#F5F0EA]'
-                      : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-              {!userName && (
+          {/* Mobile Slide-Down Menu Drawer (Docked right under sticky top header) */}
+          {mobileMenuOpen && (
+            <div className="lg:hidden border-t border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3.5 py-3.5 shadow-2xl space-y-3">
+              <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs">
+                <span className="flex items-center gap-1.5 font-mono-code font-semibold text-[var(--accent-light)]">
+                  <Flame className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                  Progress: {completedCount}/30 lessons
+                </span>
+                <span className="font-mono-code text-[var(--text-secondary)]">
+                  {streakDays}d streak
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ['lab', 'Interactive Lab'],
+                    ['lessons', '30 Lessons'],
+                    ['guides', 'Core Guides'],
+                    ['faq', 'FAQ'],
+                    ['about', 'About'],
+                    ['pricing', 'Pricing'],
+                  ] as [ActiveSection, string][]
+                ).map(([sec, label]) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() => {
+                      setActiveSection(sec)
+                      setMobileMenuOpen(false)
+                    }}
+                    className={`rounded-lg px-3 py-2.5 text-left text-xs font-semibold transition cursor-pointer ${
+                      activeSection === sec
+                        ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {userName ? (
+                <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs">
+                  <span className="flex items-center gap-2 font-medium text-[var(--text-main)]">
+                    <span className="h-2 w-2 rounded-full bg-[var(--signal-success)]" />
+                    Signed in as {userName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      signOut()
+                      setMobileMenuOpen(false)
+                    }}
+                    className="font-semibold text-[var(--signal-error)] cursor-pointer"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              ) : (
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false)
                     setAuthModalOpen(true)
                   }}
-                  className="rounded-md border border-[#63532B] bg-[#2C2617] px-3 py-2 text-left text-xs font-medium text-[#F5F0EA] cursor-pointer"
+                  className="w-full rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-2.5 text-center text-xs font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] cursor-pointer"
                 >
                   Sign in with Google
                 </button>
               )}
             </div>
-          </div>
-        )}
+          )}
+        </header>
 
-        {/* 2. SECONDARY TITLE BAR – 75PX */}
-        <div className="min-h-[74px] border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-4 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="font-display text-xl font-bold tracking-tight text-[var(--text-main)] sm:text-[22px] leading-tight">
+        {/* 2. SECONDARY TITLE BAR – Scrolls naturally on mobile, docked on desktop */}
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-2.5 sm:px-5 lg:min-h-[74px] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-[17px] font-bold tracking-tight text-[var(--text-main)] sm:text-[21px] leading-tight">
               Interactive System Design Visualization
             </h1>
-            <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+            <p className="mt-0.5 text-xs sm:text-[13px] text-[var(--text-secondary)] leading-snug">
               Explore 30 animated lessons and understand how real-world applications work internally.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#63532B] bg-[#292315] px-3.5 py-1 text-xs font-medium text-[#F6E39C]">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
+            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
               30 Interactive Lessons
             </span>
-            <span className="rounded-full border border-[#63532B] bg-[#292315] px-3.5 py-1 text-xs font-medium text-[#F6E39C]">
+            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
               Real-World Examples
             </span>
-            <span className="rounded-full border border-[#63532B] bg-[#292315] px-3.5 py-1 text-xs font-medium text-[#F6E39C]">
+            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
               Learn Visually
             </span>
           </div>
         </div>
 
-        {/* 3. TOOLBAR – 55PX */}
-        <div className="min-h-[54px] border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-4 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
-          {/* Left Mode Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto">
+        {/* 3. TOOLBAR – Responsive Mode Switcher + Search/Lang/Theme */}
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3 py-2 sm:px-5 lg:min-h-[54px] flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          {/* Left Mode Tabs (4 equal clean columns on tiny mobile, inline tabs on sm+) */}
+          <div className="grid grid-cols-4 sm:flex sm:items-center gap-1 sm:gap-1.5">
             {(
               [
                 { id: 'lab', label: 'Tutorials', icon: BookOpen },
@@ -327,45 +367,45 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={id}
                   type="button"
                   onClick={() => setActiveSection(id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
+                  className={`inline-flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg sm:rounded-md px-1.5 sm:px-3.5 py-1.5 text-[11.5px] sm:text-[13px] font-medium transition cursor-pointer ${
                     active
-                      ? 'border border-[var(--accent-border)] bg-[#302918] text-[#F5F0EA]'
+                      ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
                       : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)]'
                   }`}
                 >
                   <Icon
-                    className={`h-4 w-4 ${
+                    className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 ${
                       active ? 'text-[var(--accent-light)]' : 'text-[var(--text-muted)]'
                     }`}
                   />
-                  <span>{label}</span>
+                  <span className="truncate">{label}</span>
                 </button>
               )
             })}
           </div>
 
           {/* Right Controls: Search ⌘K, Language Selector, Theme Toggle */}
-          <div className="flex items-center gap-2.5 ml-auto">
+          <div className="flex items-center gap-2 md:ml-auto">
             <button
               type="button"
               onClick={onOpenSearch}
-              className="flex h-8.5 w-48 sm:w-60 items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 text-[13px] text-[var(--text-muted)] hover:border-[var(--accent-primary)] transition cursor-pointer"
+              className="flex h-8.5 flex-1 sm:flex-none sm:w-56 md:w-60 items-center justify-between gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 sm:px-3 text-xs sm:text-[13px] text-[var(--text-muted)] hover:border-[var(--accent-primary)] transition cursor-pointer"
             >
               <span className="flex items-center gap-2 truncate">
-                <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                <Search className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
                 <span className="truncate">Search topics...</span>
               </span>
-              <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-1.5 py-0.5 font-mono-code text-[10px] text-[var(--text-secondary)]">
+              <kbd className="hidden sm:inline-block rounded border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-1.5 py-0.5 font-mono-code text-[10px] text-[var(--text-secondary)]">
                 ⌘K
               </kbd>
             </button>
 
             {/* Language Selector Dropdown */}
-            <div className="relative">
+            <div className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setLangOpen((v) => !v)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 text-xs font-medium text-[var(--text-main)] hover:border-[var(--accent-primary)] cursor-pointer"
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 text-xs font-medium text-[var(--text-main)] hover:border-[var(--accent-primary)] cursor-pointer"
                 aria-label="Select language"
               >
                 <Globe className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
@@ -412,7 +452,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] transition cursor-pointer"
+              className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] transition cursor-pointer"
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
               title="Toggle theme"
             >

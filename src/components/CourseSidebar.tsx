@@ -117,9 +117,9 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
                           selectLesson(lesson.id)
                           onCloseMobile?.()
                         }}
-                        className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] transition cursor-pointer ${
+                        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 lg:py-1.5 text-left text-[13px] lg:text-[12.5px] transition cursor-pointer ${
                           isSelected
-                            ? 'border border-[var(--accent-border)] border-l-2 border-l-[var(--accent-primary)] bg-[#332C1A] font-semibold text-[#F5F0EA]'
+                            ? 'border border-[var(--accent-border)] border-l-2 border-l-[var(--accent-primary)] bg-[#F3E9CF] font-semibold text-[#211D1B] dark:bg-[#332C1A] dark:text-[#F5F0EA]'
                             : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-panel)] hover:text-[var(--text-main)]'
                         }`}
                       >
@@ -179,10 +179,10 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
             onClick={onCloseMobile}
           />
-          <div className="relative z-10 h-full w-[270px] max-w-[85vw]">{sidebarBody}</div>
+          <div className="relative z-10 h-full w-[86vw] max-w-[320px] shadow-2xl">{sidebarBody}</div>
         </div>
       )}
     </>

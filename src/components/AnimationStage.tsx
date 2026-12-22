@@ -103,23 +103,33 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
   return (
     <div className="flex flex-1 flex-col min-h-0">
       {/* Center Top Heading + Breadcrumb Chips */}
-      <div className="flex items-start justify-between gap-4 px-4 pt-3 pb-2">
+      <div className="flex items-start justify-between gap-3 px-3 pt-2.5 pb-1.5 sm:px-4 sm:pt-3 sm:pb-2">
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--text-main)] sm:text-[26px] leading-tight">
+          <div className="mb-1 flex sm:hidden flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--text-secondary)]">
+              <BookOpen className="h-3 w-3 text-[var(--accent-light)]" />
+              Tutorials
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--accent-light)] dark:bg-[#292315]">
+              <Layers className="h-3 w-3" />
+              {chapterTitle}
+            </span>
+          </div>
+          <h2 className="font-display text-[19px] font-bold tracking-tight text-[var(--text-main)] sm:text-2xl lg:text-[26px] leading-tight">
             {lesson.topic}
           </h2>
-          <p className="mt-0.5 text-[13.5px] text-[var(--text-secondary)] leading-snug max-w-2xl">
+          <p className="mt-0.5 text-xs sm:text-[13.5px] text-[var(--text-secondary)] leading-snug max-w-2xl">
             {lesson.description[language]}
           </p>
         </div>
 
-        {/* Top-right Breadcrumb Pills: Tutorials -> Chapter */}
+        {/* Top-right Breadcrumb Pills: Tutorials -> Chapter (sm+) */}
         <div className="hidden sm:flex flex-col items-end gap-1 shrink-0">
           <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-main)]">
             <BookOpen className="h-3.5 w-3.5 text-[var(--accent-light)]" />
             <span>Tutorials</span>
           </div>
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[#292315] px-2.5 py-1 text-[11.5px] font-medium text-[var(--accent-light)]">
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--accent-light)] dark:bg-[#292315]">
             <Layers className="h-3.5 w-3.5" />
             <span>{chapterTitle}</span>
           </div>
@@ -128,7 +138,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
 
       {/* Optional Interactive Experiment Toggle */}
       {step.interactiveToggle && (
-        <div className="mx-5 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 py-1.5">
+        <div className="mx-3 sm:mx-4 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 py-1.5">
           <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
             <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
             <span>Interactive Experiment:</span>
@@ -161,14 +171,14 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
       )}
 
       {/* Isometric SVG (Default) / Optional Orbit 3D Stage — Dedicated Non-Overlapping Frame */}
-      <div className="mx-3 mb-2 flex flex-1 flex-col min-h-[340px] rounded-xl border border-[var(--border-subtle)]/80 iso-grid-bg overflow-hidden">
+      <div className="mx-2.5 sm:mx-3 mb-2 flex flex-1 flex-col min-h-[275px] sm:min-h-[340px] rounded-xl border border-[var(--border-subtle)]/80 iso-grid-bg overflow-hidden">
         {/* Top Stage Control Bar (Never overlaps canvas nodes) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)]/70 bg-[#191817]/80 px-3 py-2">
-          <div className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[#191817] p-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)]/70 bg-[#191817]/85 px-2.5 py-2 sm:px-3">
+          <div className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[#191817] p-0.5 shrink-0">
             <button
               type="button"
               onClick={() => setRenderMode('isometric')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2 sm:px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
                 renderMode === 'isometric'
                   ? 'bg-[var(--accent-primary)] text-[#191817]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
@@ -180,7 +190,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
             <button
               type="button"
               onClick={() => setRenderMode('webgl')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2 sm:px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
                 renderMode === 'webgl'
                   ? 'bg-[var(--accent-primary)] text-[#191817]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
@@ -195,7 +205,13 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         </div>
 
         {/* Dedicated Unobstructed Canvas Area */}
-        <div className="relative flex-1 min-h-0">
+        <div
+          className={`relative flex-1 ${
+            renderMode === 'webgl'
+              ? 'min-h-[280px] sm:min-h-[320px]'
+              : 'min-h-[225px] sm:min-h-[290px]'
+          }`}
+        >
           {renderMode === 'webgl' ? (
             <ThreeStage
               lesson={lesson}
@@ -350,24 +366,24 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
 
           {/* Selected Node Quick Inspector */}
           {renderMode === 'isometric' && selectedNodeId && nodeMap[selectedNodeId] && (
-            <div className="absolute top-3 left-3 z-20 rounded-xl border border-[var(--accent-border)] bg-[#191817]/95 px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-xs space-y-1 max-w-[230px]">
+            <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 rounded-xl border border-[var(--accent-border)] bg-[#191817]/95 px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs shadow-xl backdrop-blur-xs space-y-1 max-w-[calc(100%-20px)] sm:max-w-[230px]">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-display text-xs font-bold text-[var(--text-main)]">
+                <span className="font-display text-xs font-bold text-[#F5F0EA]">
                   {nodeMap[selectedNodeId].label}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedNodeId(null)}
-                  className="font-mono-code text-[10px] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+                  className="font-mono-code text-[10px] text-[#AAA39B] hover:text-[#F5F0EA] cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-mono-code text-[10px] text-[var(--accent-light)]">
+                <span className="font-mono-code text-[10px] text-[#F6E39C]">
                   {nodeMap[selectedNodeId].sublabel ?? nodeMap[selectedNodeId].type}
                 </span>
-                <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono-code text-[9.5px] uppercase text-[var(--accent-light)]">
+                <span className="rounded bg-[#E7C86E]/18 px-1.5 py-0.5 font-mono-code text-[9.5px] uppercase text-[#F6E39C]">
                   {activeSnapshot.nodeStates?.[selectedNodeId] ?? 'idle'}
                 </span>
               </div>
@@ -376,7 +392,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         </div>
 
         {/* Dedicated Bottom Highlighted Visual Action Banner + Playback Controls (Never overlaps canvas nodes) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--accent-primary)]/30 bg-[#231F14]/95 px-3.5 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--accent-primary)]/30 bg-[#231F14]/95 px-3 py-2 sm:px-3.5">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${lesson.id}-${step.id}-${toggleOn}-caption`}
@@ -384,23 +400,23 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 4 }}
               transition={{ duration: 0.2 }}
-              className="flex flex-1 items-center gap-2.5 min-w-0 border-l-3 border-l-[var(--accent-primary)] pl-2.5"
+              className="flex flex-1 items-start sm:items-center gap-2 min-w-[200px] border-l-3 border-l-[var(--accent-primary)] pl-2.5"
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--accent-primary)]/20 text-[var(--accent-light)]">
-                <Sparkles className="h-3.5 w-3.5" />
+              <span className="mt-0.5 sm:mt-0 flex h-5.5 w-5.5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-md bg-[var(--accent-primary)]/20 text-[#F6E39C]">
+                <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               </span>
-              <div className="min-w-0">
-                <span className="mr-2 font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--accent-light)]">
-                  Step {step.stepNumber} · Visual Action:
+              <div className="min-w-0 leading-snug">
+                <span className="mr-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#F6E39C]">
+                  Step {step.stepNumber} · Action:
                 </span>
-                <span className="text-[13px] sm:text-sm font-semibold text-[#F5F0EA]">
+                <span className="text-[12.5px] sm:text-sm font-semibold text-[#F5F0EA]">
                   {activeSnapshot.visualCaption[language]}
                 </span>
               </div>
             </motion.div>
           </AnimatePresence>
 
-          <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[#191817]/90 p-1 shrink-0">
+          <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[#191817]/90 p-1 shrink-0 ml-auto">
             <button
               type="button"
               onClick={onTogglePlay}

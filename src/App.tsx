@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react'
-import { Layers } from 'lucide-react'
+import { ChevronRight, Layers, PanelLeftOpen } from 'lucide-react'
 import { AnimationStage } from './components/AnimationStage'
 import { BelowFoldContent } from './components/BelowFoldContent'
 import { CourseSidebar } from './components/CourseSidebar'
@@ -76,50 +76,86 @@ export const App: React.FC = () => {
       {activeSection === 'lab' && (
         <>
           <section className="flex flex-col lg:flex-row lg:h-[calc(100vh-187px)] lg:min-h-[590px] lg:overflow-hidden">
-            {/* LEFT SIDEBAR: Fixed 280px Course Navigation */}
+            {/* LEFT SIDEBAR: Fixed 240px/256px Desktop Course Navigation + Mobile Drawer */}
             <CourseSidebar
               mobileOpen={mobileLessonsOpen}
               onCloseMobile={() => setMobileLessonsOpen(false)}
             />
 
-            {/* CENTER + RIGHT + BOTTOM PLAYER */}
-            <div className="flex flex-1 flex-col min-w-0 min-h-0">
-              <div className="flex flex-1 flex-col lg:flex-row min-h-0 lg:overflow-hidden">
-                {/* CENTER COLUMN: Visualization */}
-                <div className="flex flex-1 flex-col min-w-0 min-h-0">
-                  <AnimationStage
-                    lesson={lesson}
-                    chapterTitle={chapter.title}
-                    step={step}
-                    language={language}
-                    isPlaying={isPlaying}
-                    playbackSpeed={playbackSpeed}
-                    replayNonce={replayNonce}
-                    onTogglePlay={togglePlaying}
-                    onReplay={triggerReplay}
-                    onSpeedChange={setPlaybackSpeed}
-                  />
+            {/* MOBILE/TABLET QUICK LESSON SWITCHER BAR */}
+            <div className="flex lg:hidden items-center justify-between gap-2.5 border-b border-[var(--accent-border)]/40 bg-[var(--bg-nav)] px-3 py-2">
+              <button
+                type="button"
+                onClick={() => setMobileLessonsOpen(true)}
+                className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
+              >
+                <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)]">
+                  <PanelLeftOpen className="h-3.5 w-3.5 text-[var(--accent-light)]" />
+                </span>
+                <div className="min-w-0">
+                  <div className="font-mono-code text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-light)] truncate">
+                    {chapter.number}. {chapter.title} · {lesson.dayLabel}
+                  </div>
+                  <div className="truncate font-display text-xs font-bold text-[var(--text-main)]">
+                    {lesson.topic}
+                  </div>
                 </div>
+              </button>
 
-                {/* RIGHT COLUMN: Two Vertically Stacked Explanation Cards */}
+              <button
+                type="button"
+                onClick={() => setMobileLessonsOpen(true)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#E7C86E] px-3 py-1.5 font-mono-code text-[11px] font-bold text-[#191817] shadow-[0_0_14px_rgba(231,200,110,0.35)] ring-1 ring-[#F6E39C]/70 hover:bg-[#F2D682] active:scale-[0.98] transition cursor-pointer"
+              >
+                <span>30 Lessons</span>
+                <ChevronRight className="h-3.5 w-3.5 text-[#191817] stroke-[2.5]" />
+              </button>
+            </div>
+
+            {/* WORKBENCH GRID:
+                Mobile (< lg): Stage -> Player -> ExplanationPanel
+                Desktop (lg+): [Stage | ExplanationPanel] row 1, [LessonPlayer] full-width row 2 */}
+            <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_325px] xl:grid-cols-[minmax(0,1fr)_355px] lg:grid-rows-[minmax(0,1fr)_auto] min-w-0 min-h-0">
+              {/* CENTER COLUMN: Visualization */}
+              <div className="order-1 lg:col-start-1 lg:row-start-1 flex flex-col min-w-0 min-h-0">
+                <AnimationStage
+                  lesson={lesson}
+                  chapterTitle={chapter.title}
+                  step={step}
+                  language={language}
+                  isPlaying={isPlaying}
+                  playbackSpeed={playbackSpeed}
+                  replayNonce={replayNonce}
+                  onTogglePlay={togglePlaying}
+                  onReplay={triggerReplay}
+                  onSpeedChange={setPlaybackSpeed}
+                />
+              </div>
+
+              {/* LESSON PLAYER: Right under Stage on Mobile, Full-Width Bottom on Desktop */}
+              <div className="order-2 lg:col-span-2 lg:row-start-2 min-w-0">
+                <LessonPlayer
+                  lesson={lesson}
+                  currentStepIndex={currentStepIndex}
+                  onStepChange={handleStepChange}
+                  onTogglePlay={togglePlaying}
+                  onReplay={triggerReplay}
+                />
+              </div>
+
+              {/* RIGHT COLUMN: Two Vertically Stacked Explanation Cards */}
+              <div className="order-3 lg:col-start-2 lg:row-start-1 flex flex-col min-w-0 min-h-0 lg:overflow-hidden">
                 <ExplanationPanel
                   lesson={lesson}
                   step={step}
+                  currentStepIndex={currentStepIndex}
                   totalSteps={lesson.steps.length}
                   language={language}
+                  onStepChange={handleStepChange}
                   onNextLesson={nextLesson ? () => selectLesson(nextLesson.id, 0) : undefined}
                   nextLessonTopic={nextLesson ? `${nextLesson.dayLabel} · ${nextLesson.topic}` : undefined}
                 />
               </div>
-
-              {/* BOTTOM LESSON PLAYER – FULL WORKSPACE WIDTH */}
-              <LessonPlayer
-                lesson={lesson}
-                currentStepIndex={currentStepIndex}
-                onStepChange={handleStepChange}
-                onTogglePlay={togglePlaying}
-                onReplay={triggerReplay}
-              />
             </div>
           </section>
 
@@ -153,11 +189,11 @@ export const App: React.FC = () => {
               </h2>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex w-full sm:w-auto items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap">
               <button
                 type="button"
                 onClick={() => setChapterFilter('all')}
-                className={`rounded-md px-3 py-1.5 font-mono-code text-xs font-semibold cursor-pointer ${
+                className={`shrink-0 rounded-md px-3 py-1.5 font-mono-code text-xs font-semibold cursor-pointer ${
                   chapterFilter === 'all'
                     ? 'bg-[var(--accent-primary)] text-[#191817]'
                     : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
@@ -170,7 +206,7 @@ export const App: React.FC = () => {
                   key={g.id}
                   type="button"
                   onClick={() => setChapterFilter(g.id)}
-                  className={`rounded-md px-3 py-1.5 font-mono-code text-xs font-semibold cursor-pointer ${
+                  className={`shrink-0 rounded-md px-3 py-1.5 font-mono-code text-xs font-semibold cursor-pointer ${
                     chapterFilter === g.id
                       ? 'bg-[var(--accent-primary)] text-[#191817]'
                       : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'

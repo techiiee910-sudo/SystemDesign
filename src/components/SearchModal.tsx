@@ -63,7 +63,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 p-4 pt-16 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 p-3 pt-10 sm:p-4 sm:pt-16 backdrop-blur-xs">
       <div className="w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xl overflow-hidden">
         <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3">
           <Search className="h-4 w-4 text-[var(--accent-primary)]" />

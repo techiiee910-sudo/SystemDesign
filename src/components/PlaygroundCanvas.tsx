@@ -229,21 +229,21 @@ export const PlaygroundCanvas: React.FC = () => {
   }, [nodes, failedNodeId, nodeMap])
 
   return (
-    <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <section className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 space-y-4 sm:space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
         <div>
           <div className="font-mono-code text-xs font-semibold uppercase tracking-wider text-[var(--accent-secondary)]">
             SANDBOX ARCHITECTURE LAB
           </div>
-          <h2 className="font-display text-2xl font-bold text-[var(--text-main)] sm:text-3xl">
+          <h2 className="font-display text-xl font-bold text-[var(--text-main)] sm:text-3xl">
             Interactive Architecture Playground
           </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
             Load a template or add components, drag nodes anywhere, connect links, and test live request flows or faults.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           {Object.entries(PRESETS).map(([key, p]) => (
             <button
               key={key}
@@ -347,20 +347,20 @@ export const PlaygroundCanvas: React.FC = () => {
 
         {/* Interactive Canvas with Node Dragging */}
         <div className="lg:col-span-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-stage)] overflow-hidden flex flex-col">
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 sm:px-4 py-2 text-[11px] sm:text-xs">
             <span className="font-mono-code text-[var(--text-secondary)]">
               {nodes.length} Nodes · {edges.length} Links
             </span>
             <span className="font-mono-code text-[var(--accent-secondary)]">
-              {connectMode ? 'Click 2 nodes to connect' : 'Drag nodes to arrange · Click to select'}
+              {connectMode ? 'Tap 2 nodes to connect' : 'Drag nodes · Tap to select'}
             </span>
           </div>
 
-          <div className="iso-grid-bg flex-1 min-h-[380px]">
+          <div className="iso-grid-bg flex-1 min-h-[260px] sm:min-h-[380px]">
             <svg
               ref={svgRef}
               viewBox="0 0 900 470"
-              className="w-full h-full select-none"
+              className="w-full h-full select-none touch-none"
               onPointerMove={handleSvgPointerMove}
               onPointerUp={() => {
                 draggingIdRef.current = null

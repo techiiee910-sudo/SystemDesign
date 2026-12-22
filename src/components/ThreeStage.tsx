@@ -867,6 +867,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
     dom.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
 
     const clock = new THREE.Clock()
     let rafId = 0
@@ -1017,14 +1018,19 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       renderer.setSize(w, h)
     }
     window.addEventListener('resize', handleResize)
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null
+    resizeObserver?.observe(container)
 
     return () => {
       cancelAnimationFrame(rafId)
+      resizeObserver?.disconnect()
       window.removeEventListener('resize', handleResize)
       dom.removeEventListener('pointerdown', onDown)
       dom.removeEventListener('wheel', onWheel)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
       allTextures.forEach((t) => t.dispose())
       scene.traverse((obj) => {
         if ((obj as THREE.Mesh).geometry) (obj as THREE.Mesh).geometry.dispose()
@@ -1045,7 +1051,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
   }
 
   return (
-    <div className="relative h-full w-full select-none cursor-grab active:cursor-grabbing">
+    <div className="relative h-full w-full select-none touch-none cursor-grab active:cursor-grabbing">
       <div ref={mountRef} className="h-full w-full" />
 
       {/* Projected Moving 3D Packet Labels + Split Top Badges & Bottom Name Plates */}
@@ -1062,7 +1068,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
                   borderColor: p.color,
                   color: p.color,
                 }}
-                className="absolute whitespace-nowrap rounded-full border bg-[#191817]/95 px-2.5 py-0.5 font-mono-code text-[10.5px] font-bold shadow-md"
+                className="absolute whitespace-nowrap rounded-full border bg-[#191817]/95 px-2 py-0.5 font-mono-code text-[9.5px] sm:text-[10.5px] font-bold shadow-md"
               >
                 {p.label}
               </div>
@@ -1079,7 +1085,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
                   transform: 'translate(-50%, -100%)',
                   opacity: lbl.state === 'dimmed' ? 0.42 : 1,
                 }}
-                className="absolute whitespace-nowrap rounded-full border border-[var(--accent-border)] bg-[#292315]/95 px-2.5 py-0.5 font-mono-code text-[10px] font-semibold text-[var(--accent-light)] shadow-md"
+                className="absolute whitespace-nowrap rounded-full border border-[var(--accent-border)] bg-[#292315]/95 px-2 py-0.5 font-mono-code text-[9px] sm:text-[10px] font-semibold text-[#F6E39C] shadow-md"
               >
                 {lbl.badgeText}
               </div>
@@ -1092,13 +1098,13 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
                 transform: 'translate(-50%, 0)',
                 opacity: lbl.state === 'dimmed' ? 0.42 : 1,
               }}
-              className="absolute text-center rounded-md border border-[var(--border-subtle)] bg-[#191817]/92 px-2.5 py-1 shadow-md"
+              className="absolute text-center rounded-md border border-[var(--border-subtle)] bg-[#191817]/92 px-1.5 py-0.5 sm:px-2.5 sm:py-1 shadow-md"
             >
-              <div className="whitespace-nowrap font-display text-xs font-bold text-[#F5F0EA]">
+              <div className="whitespace-nowrap font-display text-[10.5px] sm:text-xs font-bold text-[#F5F0EA]">
                 {lbl.label}
               </div>
               {lbl.sublabel && (
-                <div className="whitespace-nowrap font-mono-code text-[10px] text-[#C7C0B8]">
+                <div className="hidden sm:block whitespace-nowrap font-mono-code text-[10px] text-[#C7C0B8]">
                   {lbl.sublabel}
                 </div>
               )}
@@ -1108,17 +1114,17 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       </div>
 
       {/* Camera Reset + Drag/Zoom Hint */}
-      <div className="absolute bottom-3 right-3 z-20 flex items-center gap-2">
+      <div className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-20 flex items-center gap-2">
         <button
           type="button"
           onClick={() => cameraResetRef.current?.()}
-          className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[#191817]/92 px-2.5 py-1 font-mono-code text-[10.5px] text-[var(--text-main)] hover:border-[var(--accent-primary)] transition cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[#191817]/92 px-2.5 py-1 font-mono-code text-[10.5px] text-[#F5F0EA] hover:border-[var(--accent-primary)] transition cursor-pointer"
           title="Reset 3D Camera"
         >
-          <RotateCcw className="h-3 w-3 text-[var(--accent-light)]" />
+          <RotateCcw className="h-3 w-3 text-[#F6E39C]" />
           <span>Reset Cam</span>
         </button>
-        <span className="pointer-events-none hidden sm:inline-block rounded-md border border-[var(--border-subtle)] bg-[#191817]/90 px-2.5 py-1 font-mono-code text-[10.5px] text-[var(--text-secondary)]">
+        <span className="pointer-events-none hidden sm:inline-block rounded-md border border-[var(--border-subtle)] bg-[#191817]/90 px-2.5 py-1 font-mono-code text-[10.5px] text-[#AAA39B]">
           Drag to orbit · Scroll to zoom
         </span>
       </div>

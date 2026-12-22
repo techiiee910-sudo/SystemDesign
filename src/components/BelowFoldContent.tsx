@@ -138,7 +138,7 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
     <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-main)]">
       {/* 1. COMPACT SIMULATOR CALLOUT STRIP (Matching "What happens when you run cat hello.txt?") */}
       <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]">
-        <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3 sm:gap-4 px-4 py-4 sm:px-6">
           <div className="space-y-0.5 max-w-2xl">
             <div className="font-display text-sm font-bold text-[var(--text-main)]">
               What happens when 100,000 users open your app at once?
@@ -151,7 +151,7 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
             <button
               type="button"
               onClick={() => onSwitchSection('playground')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent-border)] bg-[#302918] px-3.5 py-2 text-xs font-semibold text-[#F5F0EA] hover:bg-[var(--accent-primary)] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--accent-primary)] hover:text-[#191817] transition cursor-pointer"
             >
               <span>Try the Architecture Playground</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -164,7 +164,7 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
       </div>
 
       {/* MAIN EDITORIAL BODY CONTAINER */}
-      <div className="mx-auto max-w-[1160px] px-4 py-12 sm:px-6 space-y-14">
+      <div className="mx-auto max-w-[1160px] px-4 py-8 sm:px-6 sm:py-12 space-y-10 sm:space-y-14">
         {/* 2. WHAT IS SYSTEM DESIGN VISUALIZATION */}
         <section className="space-y-4 max-w-4xl">
           <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--text-main)]">
@@ -210,28 +210,30 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
 
           {/* Keyboard Shortcuts Table */}
           <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)]">
-            <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-4 py-2.5 text-xs font-semibold text-[var(--text-main)]">
+            <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3.5 sm:px-4 py-2.5 text-xs font-semibold text-[var(--text-main)]">
               <Keyboard className="h-3.5 w-3.5 text-[var(--accent-light)]" />
               <span>Workbench Keyboard Shortcuts</span>
             </div>
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
-                  <th className="px-4 py-2.5 font-mono-code font-semibold w-44">Shortcut</th>
-                  <th className="px-4 py-2.5 font-semibold">Action in System Design Visualized</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)]/70">
-                {SHORTCUT_ROWS.map((row) => (
-                  <tr key={row.key}>
-                    <td className="px-4 py-2.5 font-mono-code font-semibold text-[var(--accent-light)]">
-                      {row.key}
-                    </td>
-                    <td className="px-4 py-2.5 text-[var(--text-secondary)]">{row.action}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
+                    <th className="px-3 sm:px-4 py-2.5 font-mono-code font-semibold w-32 sm:w-44">Shortcut</th>
+                    <th className="px-3 sm:px-4 py-2.5 font-semibold">Action in System Design Visualized</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]/70">
+                  {SHORTCUT_ROWS.map((row) => (
+                    <tr key={row.key}>
+                      <td className="px-3 sm:px-4 py-2.5 font-mono-code font-semibold text-[var(--accent-light)] whitespace-nowrap">
+                        {row.key}
+                      </td>
+                      <td className="px-3 sm:px-4 py-2.5 text-[var(--text-secondary)]">{row.action}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -388,7 +390,7 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
               return (
                 <div
                   key={group.id}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-5 space-y-3"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 sm:p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="flex items-baseline gap-2.5">

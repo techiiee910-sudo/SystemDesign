@@ -1,14 +1,16 @@
 import React from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookMarked, Check, Sparkles, Target } from 'lucide-react'
+import { BookMarked, Check, ChevronLeft, ChevronRight, Sparkles, Target } from 'lucide-react'
 import type { LanguageCode, LessonData, LessonStep } from '../types/lesson'
 import { QuizComponent } from './QuizComponent'
 
 interface ExplanationPanelProps {
   lesson: LessonData
   step: LessonStep
+  currentStepIndex?: number
   totalSteps: number
   language: LanguageCode
+  onStepChange?: (index: number) => void
   onNextLesson?: () => void
   nextLessonTopic?: string
 }
@@ -16,8 +18,10 @@ interface ExplanationPanelProps {
 export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
   lesson,
   step,
+  currentStepIndex = step.stepNumber - 1,
   totalSteps,
   language,
+  onStepChange,
   onNextLesson,
   nextLessonTopic,
 }) => {
@@ -37,7 +41,7 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
   const learnedCount = Math.min(Math.max(step.stepNumber, 1), 5)
 
   return (
-    <div className="flex w-full lg:w-[325px] xl:w-[355px] shrink-0 flex-col gap-3 p-3 lg:py-3 lg:pr-3 lg:pl-0 overflow-y-auto">
+    <div className="flex w-full lg:w-[325px] xl:w-[355px] shrink-0 flex-col gap-3 px-2.5 py-2 sm:px-3 lg:py-3 lg:pr-3 lg:pl-0 lg:h-full lg:overflow-y-auto">
       {/* CARD 1 – STEP EXPLANATION */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -46,21 +50,21 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.2, ease: 'easeOut' }}
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-4 space-y-3 shadow-sm"
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 sm:p-4 space-y-3 shadow-sm"
         >
           {/* Top Row: Step X of 7 + Concept badge */}
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono-code text-xs font-semibold text-[var(--text-secondary)]">
               Step {step.stepNumber} of {totalSteps}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[#292315] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-light)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] dark:bg-[#292315] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-light)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-light)]" />
               <span>{step.phase === 'HOOK' ? 'Concept' : step.phase}</span>
             </span>
           </div>
 
           {/* Heading */}
-          <h3 className="font-display text-[17px] font-bold text-[var(--text-main)] leading-snug">
+          <h3 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-main)] leading-snug">
             {step.title[language]}
           </h3>
 
@@ -74,7 +78,7 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
           </div>
 
           {/* Highlighted Insight Box */}
-          <div className="rounded-lg border border-[#63532B] bg-[#262115] p-3 flex items-start gap-2.5">
+          <div className="rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] dark:border-[#63532B] dark:bg-[#262115] p-3 flex items-start gap-2.5">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-light)]" />
             <p className="text-[13px] leading-relaxed text-[var(--text-main)]/90">
               <strong className="font-semibold text-[var(--text-main)]">Insight. </strong>
@@ -114,11 +118,38 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
               nextLessonTopic={nextLessonTopic}
             />
           )}
+
+          {/* Mobile Quick Footer Prev / Next inside Explanation Card */}
+          {onStepChange && (
+            <div className="flex lg:hidden items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+              <button
+                type="button"
+                disabled={currentStepIndex <= 0}
+                onClick={() => onStepChange(currentStepIndex - 1)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                <span>Prev Step</span>
+              </button>
+              <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                {currentStepIndex + 1} / {totalSteps}
+              </span>
+              <button
+                type="button"
+                disabled={currentStepIndex >= totalSteps - 1}
+                onClick={() => onStepChange(currentStepIndex + 1)}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#E7C86E] px-3.5 py-1.5 text-xs font-semibold text-[#191817] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <span>Next Step</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
         </motion.div>
       </AnimatePresence>
 
       {/* CARD 2 – YOU'LL LEARN */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-4 space-y-2.5">
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 sm:p-4 space-y-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Target className="h-4 w-4 text-[var(--accent-light)]" />

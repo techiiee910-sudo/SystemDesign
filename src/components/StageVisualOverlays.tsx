@@ -99,7 +99,7 @@ export const StageHudOverlays: React.FC<StageHudOverlaysProps> = ({ lessonId, ph
   const metrics = getMetricsForStep(lessonId, phase)
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div className="flex flex-wrap items-center justify-start sm:justify-end gap-1.5 sm:gap-2">
       {/* Color Signal Legend */}
       <div className="hidden xl:flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[#191817]/90 px-2.5 py-1">
         {SIGNAL_ORDER.map((sig) => {
@@ -116,13 +116,13 @@ export const StageHudOverlays: React.FC<StageHudOverlaysProps> = ({ lessonId, ph
       </div>
 
       {/* Live Step Telemetry Chips */}
-      <div className="flex flex-wrap items-center justify-end gap-1.5">
+      <div className="flex flex-wrap items-center justify-start sm:justify-end gap-1.5">
         {metrics.map((m) => {
           const s = SIGNAL_META[m.tone]
           return (
             <div
               key={m.label}
-              className="flex items-center gap-1.5 rounded-md border bg-[#191817]/92 px-2 py-1 text-[11px]"
+              className="flex items-center gap-1 sm:gap-1.5 rounded-md border bg-[#191817]/92 px-2 py-0.5 sm:py-1 text-[10.5px] sm:text-[11px]"
               style={{ borderColor: `${s.hex}55` }}
             >
               <span className="text-[#AAA39B]">{m.label}:</span>
