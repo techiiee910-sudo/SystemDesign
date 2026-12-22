@@ -580,7 +580,13 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
           </div>
 
           <div className="border-t border-[var(--border-subtle)] pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-            <span>© 2026 System Design Visualized</span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>© 2026 System Design Visualized</span>
+              <span className="text-[var(--border-strong)]">·</span>
+              <span>
+                Created by <strong className="font-semibold text-[var(--accent-light)]">Neeli Ganesh</strong>
+              </span>
+            </div>
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="h-3 w-3 text-[var(--accent-light)]" />
               30 free lessons · No sign-up to learn · {language === 'tenglish' ? 'Tenglish + English' : 'English + Tenglish'}

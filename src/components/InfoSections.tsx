@@ -259,14 +259,20 @@ export const AboutSection: React.FC<{ onGoLab: () => void }> = ({ onGoLab }) => 
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onGoLab}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-xs font-semibold text-[#191817] hover:bg-[var(--accent-primary-hover)] cursor-pointer"
-        >
-          Return to Interactive Lab
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button
+            type="button"
+            onClick={onGoLab}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-xs font-semibold text-[#191817] hover:bg-[var(--accent-primary-hover)] cursor-pointer"
+          >
+            Return to Interactive Lab
+            <ArrowRight className="h-4 w-4" />
+          </button>
+
+          <span className="font-mono-code text-xs text-[var(--text-secondary)]">
+            Created by <strong className="text-[var(--accent-light)]">Neeli Ganesh</strong>
+          </span>
+        </div>
       </div>
     </section>
   )
