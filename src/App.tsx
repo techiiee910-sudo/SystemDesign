@@ -67,10 +67,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col">
-      <Navbar
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenMobileSidebar={() => setMobileLessonsOpen(true)}
-      />
+      <Navbar onOpenSearch={() => setSearchOpen(true)} />
 
       {/* MAIN WORKSPACE */}
       {activeSection === 'lab' && (

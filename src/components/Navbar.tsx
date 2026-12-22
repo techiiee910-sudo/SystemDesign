@@ -9,7 +9,6 @@ import {
   LogOut,
   Menu,
   Moon,
-  PanelLeftOpen,
   Play,
   Search,
   Sun,
@@ -20,14 +19,12 @@ import { useLabStore, type ActiveSection } from '../store/useLabStore'
 
 interface NavbarProps {
   onOpenSearch: () => void
-  onOpenMobileSidebar: () => void
 }
 
 type TopNavTab = 'lab' | 'guides' | 'lessons' | 'faq' | 'about' | 'pricing'
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenSearch,
-  onOpenMobileSidebar,
 }) => {
   const {
     theme,
@@ -85,18 +82,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* 1. TOP HEADER – Sticky on Mobile & Desktop */}
         <header className="sticky top-0 z-40 lg:static h-[56px] sm:h-[60px] border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]/95 backdrop-blur-md">
           <div className="flex h-full items-center justify-between gap-2 px-3 sm:px-5">
-            {/* Left: Sidebar trigger (mobile) + 3D Cube Logo + Brand */}
+            {/* Left: 3D Cube Logo + Brand */}
             <div className="flex items-center gap-2 min-w-0">
-              <button
-                type="button"
-                onClick={onOpenMobileSidebar}
-                className="flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent-primary)] transition cursor-pointer"
-                aria-label="Open course sidebar"
-                title="Browse 30 lessons"
-              >
-                <PanelLeftOpen className="h-4 w-4 text-[var(--accent-light)]" />
-              </button>
-
               <button
                 type="button"
                 onClick={() => setActiveSection('lab')}
@@ -115,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <line x1="12" y1="12" x2="12" y2="22" stroke="#F5F0EA" strokeWidth="1.6" />
                   </svg>
                 </div>
-                <span className="truncate font-display text-[14.5px] font-bold tracking-tight text-[var(--text-main)] sm:text-base">
+                <span className="truncate font-display text-[14px] font-bold tracking-tight text-[var(--text-main)] sm:text-base">
                   System Design Visualized
                 </span>
               </button>
@@ -229,20 +216,39 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               )}
 
-              {/* Quick Search button on mobile */}
+              {/* Quick Mobile Controls: Search + 1-Tap Language + Theme + Menu */}
               <button
                 type="button"
                 onClick={onOpenSearch}
-                className="flex sm:hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
+                className="flex md:hidden h-8.5 w-8.5 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
                 aria-label="Search lessons"
               >
-                <Search className="h-4 w-4" />
+                <Search className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setLanguage(language === 'en' ? 'tenglish' : 'en')}
+                className="flex md:hidden h-8.5 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 font-mono-code text-[11px] font-semibold text-[var(--accent-light)] hover:border-[var(--accent-primary)] cursor-pointer"
+                aria-label="Toggle language"
+                title="Switch EN / Tenglish"
+              >
+                {language === 'en' ? 'EN' : 'TE'}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex md:hidden h-8.5 w-8.5 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
+                aria-label="Toggle theme"
+              >
+                {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
               </button>
 
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
-                className="flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent-primary)] cursor-pointer"
+                className="flex lg:hidden h-8.5 w-8.5 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent-primary)] cursor-pointer"
                 aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -325,34 +331,34 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </header>
 
-        {/* 2. SECONDARY TITLE BAR – Scrolls naturally on mobile, docked on desktop */}
-        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-2.5 sm:px-5 lg:min-h-[74px] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3">
+        {/* 2. SECONDARY TITLE BAR – Desktop & Tablet (Hidden on small phones to save space) */}
+        <div className="hidden md:flex border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-5 py-2.5 lg:min-h-[74px] items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="font-display text-[17px] font-bold tracking-tight text-[var(--text-main)] sm:text-[21px] leading-tight">
+            <h1 className="font-display text-[20px] lg:text-[21px] font-bold tracking-tight text-[var(--text-main)] leading-tight">
               Interactive System Design Visualization
             </h1>
-            <p className="mt-0.5 text-xs sm:text-[13px] text-[var(--text-secondary)] leading-snug">
+            <p className="mt-0.5 text-[13px] text-[var(--text-secondary)] leading-snug">
               Explore 30 animated lessons and understand how real-world applications work internally.
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
-            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
               30 Interactive Lessons
             </span>
-            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
+            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
               Real-World Examples
             </span>
-            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
+            <span className="hidden lg:inline-block shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
               Learn Visually
             </span>
           </div>
         </div>
 
-        {/* 3. TOOLBAR – Responsive Mode Switcher + Search/Lang/Theme */}
-        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3 py-2 sm:px-5 lg:min-h-[54px] flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-          {/* Left Mode Tabs (4 equal clean columns on tiny mobile, inline tabs on sm+) */}
-          <div className="grid grid-cols-4 sm:flex sm:items-center gap-1 sm:gap-1.5">
+        {/* 3. TOOLBAR – Compact Mode Tabs on Mobile, Full Toolbar on Tablet/Desktop */}
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-2.5 py-1.5 sm:px-5 md:py-2 lg:min-h-[54px] flex items-center justify-between gap-2">
+          {/* Left Mode Tabs (4 equal clean columns on mobile, inline tabs on md+) */}
+          <div className="grid w-full md:w-auto grid-cols-4 md:flex md:items-center gap-1 md:gap-1.5">
             {(
               [
                 { id: 'lab', label: 'Tutorials', icon: BookOpen },
@@ -367,14 +373,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={id}
                   type="button"
                   onClick={() => setActiveSection(id)}
-                  className={`inline-flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-lg sm:rounded-md px-1.5 sm:px-3.5 py-1.5 text-[11.5px] sm:text-[13px] font-medium transition cursor-pointer ${
+                  className={`inline-flex items-center justify-center md:justify-start gap-1.5 md:gap-2 rounded-lg md:rounded-md px-1.5 md:px-3.5 py-1.5 text-[11.5px] md:text-[13px] font-medium transition cursor-pointer ${
                     active
                       ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
                       : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)]'
                   }`}
                 >
                   <Icon
-                    className={`h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 ${
+                    className={`h-3.5 w-3.5 md:h-4 md:w-4 shrink-0 ${
                       active ? 'text-[var(--accent-light)]' : 'text-[var(--text-muted)]'
                     }`}
                   />
@@ -384,8 +390,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </div>
 
-          {/* Right Controls: Search ⌘K, Language Selector, Theme Toggle */}
-          <div className="flex items-center gap-2 md:ml-auto">
+          {/* Right Controls (Desktop & Tablet — mobile controls live in the sticky top header) */}
+          <div className="hidden md:flex items-center gap-2.5 ml-auto">
             <button
               type="button"
               onClick={onOpenSearch}

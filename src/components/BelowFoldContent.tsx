@@ -133,6 +133,8 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
 }) => {
   const { language } = useLabStore()
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0)
+  const [mobileGuideOpen, setMobileGuideOpen] = useState(false)
+  const [openChapterMobile, setOpenChapterMobile] = useState<string>('fundamentals')
 
   return (
     <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-main)]">
@@ -164,9 +166,42 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
       </div>
 
       {/* MAIN EDITORIAL BODY CONTAINER */}
-      <div className="mx-auto max-w-[1160px] px-4 py-8 sm:px-6 sm:py-12 space-y-10 sm:space-y-14">
-        {/* 2. WHAT IS SYSTEM DESIGN VISUALIZATION */}
-        <section className="space-y-4 max-w-4xl">
+      <div className="mx-auto max-w-[1160px] px-3.5 py-7 sm:px-6 sm:py-12 space-y-8 sm:space-y-14">
+        {/* MOBILE COLLAPSIBLE GUIDE TRIGGER (keeps mobile fast & focused on interactive cards) */}
+        <div className="md:hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setMobileGuideOpen((v) => !v)}
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer"
+          >
+            <div>
+              <div className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-light)]">
+                PLATFORM OVERVIEW
+              </div>
+              <div className="font-display text-sm font-bold text-[var(--text-main)]">
+                How System Design Visualized Works
+              </div>
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-[var(--accent-light)] transition-transform ${
+                mobileGuideOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+          {mobileGuideOpen && (
+            <div className="border-t border-[var(--border-subtle)] px-4 py-3.5 space-y-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p>
+                Every core building block—API Gateways, Load Balancers, Redis Caches, Database Shards, Message Queues, and Circuit Breakers—is rendered as an interactive animation in your browser.
+              </p>
+              <p>
+                Pick any lesson from <strong className="text-[var(--text-main)]">30 Lessons</strong> above, switch between <strong className="text-[var(--text-main)]">Isometric SVG</strong> and <strong className="text-[var(--text-main)]">3D Orbit</strong>, toggle <strong className="text-[var(--text-main)]">TE / EN</strong> anytime, and test your knowledge on Step 7.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* 2. WHAT IS SYSTEM DESIGN VISUALIZATION (Desktop & Tablet) */}
+        <section className="hidden md:block space-y-4 max-w-4xl">
           <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--text-main)]">
             What Is System Design Visualization on System Design Visualized?
           </h2>
@@ -181,8 +216,8 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
           </p>
         </section>
 
-        {/* 3. HOW TO USE STEP BY STEP + SHORTCUTS TABLE */}
-        <section className="space-y-5">
+        {/* 3. HOW TO USE STEP BY STEP + SHORTCUTS TABLE (Desktop & Tablet) */}
+        <section className="hidden md:block space-y-5">
           <h2 className="font-display text-2xl font-bold text-[var(--text-main)]">
             How to Use the System Design Visualized Workbench Step by Step
           </h2>
@@ -237,8 +272,8 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
           </div>
         </section>
 
-        {/* 4. CORE TOPICS COVERED */}
-        <section className="space-y-4">
+        {/* 4. CORE TOPICS COVERED (Desktop & Tablet) */}
+        <section className="hidden md:block space-y-4">
           <h2 className="font-display text-xl font-bold text-[var(--text-main)] sm:text-2xl">
             Core Topics Covered by This System Design Visualization Lab
           </h2>
@@ -305,8 +340,8 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
           </ul>
         </section>
 
-        {/* 5. EXAMPLE WALKTHROUGH */}
-        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 space-y-3">
+        {/* 5. EXAMPLE WALKTHROUGH (Desktop & Tablet) */}
+        <section className="hidden md:block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 space-y-3">
           <div className="inline-flex items-center gap-1.5 font-mono-code text-[11px] font-semibold text-[var(--accent-light)]">
             <Zap className="h-3.5 w-3.5" />
             EXAMPLE WALKTHROUGH: FROM USER REQUEST TO 1MS CACHE HIT
@@ -341,13 +376,13 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-1 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-3.5 sm:overflow-visible sm:pb-0">
             {FEATURED_GUIDES.map((g) => (
               <button
                 key={g.id}
                 type="button"
                 onClick={() => onOpenLessonInWorkbench(g.id)}
-                className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-left transition hover:border-[var(--accent-primary)] hover:bg-[var(--bg-panel)] cursor-pointer group"
+                className="min-w-[250px] sm:min-w-0 snap-start flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-left transition hover:border-[var(--accent-primary)] hover:bg-[var(--bg-panel)] cursor-pointer group"
               >
                 <div className="space-y-2">
                   <div className="font-mono-code text-[11px] font-medium text-[var(--accent-light)]">
@@ -384,30 +419,50 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
             </p>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-3 sm:space-y-6">
             {CHAPTER_GROUPS.map((group) => {
               const lessons = ALL_LESSONS.filter((l) => l.chapterId === group.id)
+              const isMobileOpen = openChapterMobile === group.id
               return (
                 <div
                   key={group.id}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 sm:p-5 space-y-3"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="font-mono-code text-sm font-bold text-[var(--accent-light)]">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenChapterMobile((prev) => (prev === group.id ? '' : group.id))
+                    }
+                    className="flex w-full items-center justify-between gap-2 text-left md:pointer-events-none cursor-pointer md:cursor-default"
+                  >
+                    <div className="flex items-baseline gap-2.5 min-w-0">
+                      <span className="font-mono-code text-sm font-bold text-[var(--accent-light)] shrink-0">
                         {group.number}
                       </span>
-                      <h3 className="font-display text-base font-bold text-[var(--text-main)]">
+                      <h3 className="font-display text-[15px] sm:text-base font-bold text-[var(--text-main)] truncate">
                         {group.title}
                       </h3>
                     </div>
-                    <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
-                      {lessons.length} lessons
-                    </span>
-                  </div>
-                  <p className="text-xs text-[var(--text-secondary)]">{group.description}</p>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                        {lessons.length} lessons
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 md:hidden text-[var(--accent-light)] transition-transform ${
+                          isMobileOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </div>
+                  </button>
+                  <p className={`${isMobileOpen ? 'block' : 'hidden'} md:block text-xs text-[var(--text-secondary)]`}>
+                    {group.description}
+                  </p>
 
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 pt-1">
+                  <div
+                    className={`${
+                      isMobileOpen ? 'grid' : 'hidden'
+                    } md:grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 pt-1`}
+                  >
                     {lessons.map((lesson) => (
                       <button
                         key={lesson.id}

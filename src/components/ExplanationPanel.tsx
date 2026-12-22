@@ -1,6 +1,6 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookMarked, Check, ChevronLeft, ChevronRight, Sparkles, Target } from 'lucide-react'
+import { BookMarked, Check, ChevronDown, ChevronLeft, ChevronRight, Sparkles, Target } from 'lucide-react'
 import type { LanguageCode, LessonData, LessonStep } from '../types/lesson'
 import { QuizComponent } from './QuizComponent'
 
@@ -26,6 +26,7 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
   nextLessonTopic,
 }) => {
   const isSummaryQuiz = step.phase === 'SUMMARY + QUIZ'
+  const [outcomesOpenMobile, setOutcomesOpenMobile] = useState(false)
 
   const rawOutcomes: string[] = [
     ...step.whatToUnderstand[language],
@@ -148,21 +149,32 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
         </motion.div>
       </AnimatePresence>
 
-      {/* CARD 2 – YOU'LL LEARN */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 sm:p-4 space-y-2.5">
-        <div className="flex items-center justify-between">
+      {/* CARD 2 – YOU'LL LEARN (Collapsible on mobile to avoid scroll clutter, always expanded on desktop) */}
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 sm:p-4">
+        <button
+          type="button"
+          onClick={() => setOutcomesOpenMobile((v) => !v)}
+          className="flex w-full items-center justify-between gap-2 text-left lg:pointer-events-none cursor-pointer lg:cursor-default"
+        >
           <div className="flex items-center gap-2">
             <Target className="h-4 w-4 text-[var(--accent-light)]" />
             <h4 className="font-display text-[13.5px] font-bold text-[var(--text-main)]">
               You'll learn
             </h4>
           </div>
-          <span className="font-mono-code text-xs font-semibold text-[var(--text-secondary)]">
-            {learnedCount}/5
-          </span>
-        </div>
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono-code text-xs font-semibold text-[var(--text-secondary)]">
+              {learnedCount}/5
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 lg:hidden text-[var(--text-muted)] transition-transform ${
+                outcomesOpenMobile ? 'rotate-180' : ''
+              }`}
+            />
+          </div>
+        </button>
 
-        <ul className="space-y-2">
+        <ul className={`${outcomesOpenMobile ? 'block' : 'hidden'} lg:block space-y-2 mt-2.5`}>
           {outcomes.map((item, idx) => {
             const done = idx < learnedCount
             return (

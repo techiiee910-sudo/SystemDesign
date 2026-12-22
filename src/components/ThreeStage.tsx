@@ -545,25 +545,25 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
     container.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.fog = new THREE.FogExp2(0x171514, 0.036)
-    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100)
+    scene.fog = new THREE.FogExp2(0x171514, 0.018)
+    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 120)
 
     // Warm 3-Point Engineering Studio Lighting
-    const ambient = new THREE.AmbientLight(0xfff4e6, 0.85)
+    const ambient = new THREE.AmbientLight(0xfff4e6, 0.88)
     const keyLight = new THREE.DirectionalLight(0xffe9cc, 1.6)
     keyLight.position.set(7, 14, 9)
     keyLight.castShadow = true
     keyLight.shadow.mapSize.width = 1024
     keyLight.shadow.mapSize.height = 1024
     keyLight.shadow.camera.near = 1
-    keyLight.shadow.camera.far = 34
-    keyLight.shadow.camera.left = -10
-    keyLight.shadow.camera.right = 10
-    keyLight.shadow.camera.top = 8
-    keyLight.shadow.camera.bottom = -8
-    const yellowRim = new THREE.PointLight(0xe7c86e, 1.5, 28)
+    keyLight.shadow.camera.far = 38
+    keyLight.shadow.camera.left = -12
+    keyLight.shadow.camera.right = 12
+    keyLight.shadow.camera.top = 10
+    keyLight.shadow.camera.bottom = -10
+    const yellowRim = new THREE.PointLight(0xe7c86e, 1.5, 34)
     yellowRim.position.set(-7, 5.5, -5)
-    const tealFill = new THREE.PointLight(0x4ec0b6, 0.7, 24)
+    const tealFill = new THREE.PointLight(0x4ec0b6, 0.7, 30)
     tealFill.position.set(7, 4, -5)
     scene.add(ambient, keyLight, yellowRim, tealFill)
 
@@ -573,12 +573,12 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       roughness: 0.94,
       metalness: 0.05,
     })
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), floorMat)
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(54, 54), floorMat)
     floor.rotation.x = -Math.PI / 2
     floor.receiveShadow = true
     scene.add(floor)
 
-    const grid = new THREE.GridHelper(24, 30, 0x453e34, 0x26221c)
+    const grid = new THREE.GridHelper(34, 38, 0x453e34, 0x26221c)
     grid.position.y = 0.008
     scene.add(grid)
 
@@ -664,8 +664,16 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
 
     const spanX = nodeEntries.length > 1 ? boxMax.x - boxMin.x : 2.0
     const spanZ = nodeEntries.length > 1 ? boxMax.z - boxMin.z : 2.0
-    const maxSpan = Math.max(spanX, spanZ * 1.45, 2.8)
-    const defaultRadius = Math.max(5.6, Math.min(12.2, maxSpan * 1.18))
+    const computeDefaultRadius = (w: number, h: number) => {
+      const aspect = Math.max(0.75, w / Math.max(1, h))
+      const tanHalfV = Math.tan((36 * Math.PI) / 360)
+      const tanHalfH = tanHalfV * aspect
+      const distX = (spanX + 2.8) / 2 / tanHalfH
+      const distZ = (spanZ + 3.0) / 2 / tanHalfV
+      const fitScale = w < 560 ? 1.14 : 1.04
+      return Math.max(6.2, Math.min(22.5, Math.max(distX, distZ) * fitScale))
+    }
+    let defaultRadius = computeDefaultRadius(width, height)
 
     // Render 3D Floor Zones when 3+ nodes are visible
     if (nodeEntries.length >= 3) {
@@ -822,10 +830,12 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       })
     }
 
-    // Smooth Spherical Camera Orbit around `lookCenter`
+    // Smooth Spherical Camera Orbit around `lookCenter` (1-finger orbit + 2-finger pinch zoom)
+    const activePointers = new Map<number, { x: number; y: number }>()
     let isDragging = false
     let prevX = 0
     let prevY = 0
+    let prevPinchDist: number | null = null
     let targetTheta = 0.08
     let targetPhi = 0.92
     let targetRadius = defaultRadius
@@ -839,12 +849,38 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       targetRadius = defaultRadius
     }
 
+    const getPinchDist = () => {
+      const pts = Array.from(activePointers.values())
+      if (pts.length < 2) return null
+      return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)
+    }
+
     const onDown = (e: PointerEvent) => {
-      isDragging = true
-      prevX = e.clientX
-      prevY = e.clientY
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (activePointers.size === 1) {
+        isDragging = true
+        prevX = e.clientX
+        prevY = e.clientY
+        prevPinchDist = null
+      } else if (activePointers.size === 2) {
+        isDragging = false
+        prevPinchDist = getPinchDist()
+      }
     }
     const onMove = (e: PointerEvent) => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      }
+      if (activePointers.size >= 2) {
+        const dist = getPinchDist()
+        if (dist !== null && prevPinchDist !== null) {
+          const delta = prevPinchDist - dist
+          const maxR = Math.max(20, defaultRadius * 1.65)
+          targetRadius = Math.max(5.0, Math.min(maxR, targetRadius + delta * 0.035))
+        }
+        prevPinchDist = dist
+        return
+      }
       if (!isDragging) return
       const dx = e.clientX - prevX
       const dy = e.clientY - prevY
@@ -853,13 +889,23 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       targetTheta -= dx * 0.0075
       targetPhi = Math.max(0.45, Math.min(1.32, targetPhi - dy * 0.0055))
     }
-    const onUp = () => {
-      isDragging = false
+    const onUp = (e: PointerEvent) => {
+      activePointers.delete(e.pointerId)
+      if (activePointers.size < 2) prevPinchDist = null
+      if (activePointers.size === 1) {
+        const [remaining] = Array.from(activePointers.values())
+        prevX = remaining.x
+        prevY = remaining.y
+        isDragging = true
+      } else if (activePointers.size === 0) {
+        isDragging = false
+      }
     }
     const onWheel = (e: WheelEvent) => {
       if (!container.contains(e.target as Node)) return
       e.preventDefault()
-      targetRadius = Math.max(4.5, Math.min(16.5, targetRadius + e.deltaY * 0.0055))
+      const maxR = Math.max(20, defaultRadius * 1.65)
+      targetRadius = Math.max(5.0, Math.min(maxR, targetRadius + e.deltaY * 0.0055))
     }
 
     const dom = renderer.domElement
@@ -1016,6 +1062,11 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
       camera.aspect = w / h
       camera.updateProjectionMatrix()
       renderer.setSize(w, h)
+      const prevDefault = defaultRadius
+      defaultRadius = computeDefaultRadius(w, h)
+      if (Math.abs(targetRadius - prevDefault) < 1.2) {
+        targetRadius = defaultRadius
+      }
     }
     window.addEventListener('resize', handleResize)
     const resizeObserver =
@@ -1126,6 +1177,9 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
         </button>
         <span className="pointer-events-none hidden sm:inline-block rounded-md border border-[var(--border-subtle)] bg-[#191817]/90 px-2.5 py-1 font-mono-code text-[10.5px] text-[#AAA39B]">
           Drag to orbit · Scroll to zoom
+        </span>
+        <span className="pointer-events-none inline-block sm:hidden rounded-md border border-[var(--border-subtle)] bg-[#191817]/90 px-2 py-1 font-mono-code text-[9.5px] text-[#AAA39B]">
+          Drag · Pinch zoom
         </span>
       </div>
     </div>

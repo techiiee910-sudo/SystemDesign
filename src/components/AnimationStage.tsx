@@ -103,19 +103,9 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
   return (
     <div className="flex flex-1 flex-col min-h-0">
       {/* Center Top Heading + Breadcrumb Chips */}
-      <div className="flex items-start justify-between gap-3 px-3 pt-2.5 pb-1.5 sm:px-4 sm:pt-3 sm:pb-2">
+      <div className="flex items-start justify-between gap-3 px-3 pt-2 pb-1.5 sm:px-4 sm:pt-3 sm:pb-2">
         <div className="min-w-0 flex-1">
-          <div className="mb-1 flex sm:hidden flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--text-secondary)]">
-              <BookOpen className="h-3 w-3 text-[var(--accent-light)]" />
-              Tutorials
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--accent-light)] dark:bg-[#292315]">
-              <Layers className="h-3 w-3" />
-              {chapterTitle}
-            </span>
-          </div>
-          <h2 className="font-display text-[19px] font-bold tracking-tight text-[var(--text-main)] sm:text-2xl lg:text-[26px] leading-tight">
+          <h2 className="font-display text-[18px] font-bold tracking-tight text-[var(--text-main)] sm:text-2xl lg:text-[26px] leading-tight">
             {lesson.topic}
           </h2>
           <p className="mt-0.5 text-xs sm:text-[13.5px] text-[var(--text-secondary)] leading-snug max-w-2xl">
@@ -208,7 +198,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         <div
           className={`relative flex-1 ${
             renderMode === 'webgl'
-              ? 'min-h-[280px] sm:min-h-[320px]'
+              ? 'min-h-[300px] sm:min-h-[340px]'
               : 'min-h-[225px] sm:min-h-[290px]'
           }`}
         >
