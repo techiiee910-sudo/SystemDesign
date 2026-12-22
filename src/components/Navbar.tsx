@@ -5,10 +5,12 @@ import {
   ChevronDown,
   Flame,
   Globe,
+  Languages,
   Layers,
+  Lock,
   LogOut,
-  Menu,
   Moon,
+  PanelLeftOpen,
   Play,
   Search,
   Sun,
@@ -22,7 +24,7 @@ interface NavbarProps {
   onOpenSearch: () => void
 }
 
-type TopNavTab = 'lab' | 'guides' | 'lessons' | 'faq' | 'about' | 'pricing'
+type TopNavTab = 'lab' | 'lessons' | 'prep' | 'about' | 'pricing'
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenSearch,
@@ -35,6 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     activeSection,
     setActiveSection,
     setMobileLessonsOpen,
+    prepUnlocked,
     streakDays,
     progress,
     userName,
@@ -58,10 +61,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const activeTopTab: TopNavTab = isInsideLab
     ? 'lab'
-    : activeSection === 'guides'
-    ? 'guides'
-    : activeSection === 'faq'
-    ? 'faq'
+    : activeSection === 'prep'
+    ? 'prep'
     : activeSection === 'about'
     ? 'about'
     : activeSection === 'pricing'
@@ -70,8 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleTopNav = (tab: TopNavTab) => {
     if (tab === 'lab') setActiveSection('lab')
-    else if (tab === 'guides') setActiveSection('guides')
-    else if (tab === 'faq') setActiveSection('faq')
+    else if (tab === 'prep') setActiveSection('prep')
     else if (tab === 'about') setActiveSection('about')
     else if (tab === 'pricing') setActiveSection('pricing')
     else if (tab === 'lessons') setActiveSection('lessons')
@@ -79,10 +79,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <div className="lg:sticky lg:top-0 lg:z-40 bg-[var(--bg-main)]">
+      <div className="shrink-0 bg-[var(--bg-main)]">
         {/* 1. TOP HEADER – Clean Mobile Two-Tier Nav + Desktop Header */}
         <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]/95 backdrop-blur-md">
-          <div className="flex h-[52px] sm:h-[58px] items-center justify-between gap-2 px-3 sm:px-5">
+          <div className="flex h-[52px] sm:h-[54px] items-center justify-between gap-2 px-3 sm:px-5">
             {/* Left: Brand Logo */}
             <div className="flex items-center gap-2 min-w-0">
               <button
@@ -97,8 +97,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <span className="hidden sm:inline truncate font-display text-[15px] font-bold tracking-tight text-[var(--text-main)] sm:text-base">
-                  System Design Visualized
+                <span className="truncate font-display text-[13.5px] font-extrabold tracking-tight text-[var(--text-main)] sm:text-base">
+                  System Design <span className="text-[var(--accent-light)]">Visualized</span>
                 </span>
               </button>
             </div>
@@ -114,18 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                 }`}
               >
-                Interactive Lab
-              </button>
-              <button
-                type="button"
-                onClick={() => handleTopNav('guides')}
-                className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
-                  activeSection === 'guides'
-                    ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-                }`}
-              >
-                Core Guides
+                Visual Lab
               </button>
               <button
                 type="button"
@@ -136,18 +125,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                 }`}
               >
-                30 Lessons
+                Curriculum
               </button>
               <button
                 type="button"
-                onClick={() => handleTopNav('faq')}
-                className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
-                  activeSection === 'faq'
+                onClick={() => handleTopNav('prep')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
+                  activeSection === 'prep'
                     ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F5F0EA]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                 }`}
               >
-                FAQ
+                {!prepUnlocked && <Lock className="h-3 w-3 text-[var(--accent-light)]" />}
+                <span>Interview Prep</span>
               </button>
               <button
                 type="button"
@@ -158,12 +148,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                 }`}
               >
-                About
+                Mission
               </button>
             </nav>
 
             {/* Right: Progress (md+) + Pricing + Learner Profile */}
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <div
                 className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 font-mono-code text-[11px] font-semibold text-[var(--accent-light)]"
                 title="Completed lessons & streak"
@@ -177,7 +167,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleTopNav('pricing')}
-                className={`text-[13px] font-medium transition cursor-pointer ${
+                className={`text-[12px] sm:text-[13px] font-medium transition cursor-pointer ${
                   activeSection === 'pricing'
                     ? 'text-[var(--accent-light)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
@@ -187,9 +177,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {userName ? (
-                <div className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[12.5px]">
+                <div className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 sm:px-2.5 py-1 text-[11.5px] sm:text-[12.5px]">
                   <span className="h-2 w-2 rounded-full bg-[var(--signal-success)]" />
-                  <span className="max-w-[96px] truncate font-medium text-[var(--text-main)]">
+                  <span className="max-w-[78px] sm:max-w-[96px] truncate font-medium text-[var(--text-main)]">
                     {userName.split(' ')[0]}
                   </span>
                   <button
@@ -205,7 +195,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="inline-flex items-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[12.5px] font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] transition hover:border-[var(--accent-primary)] cursor-pointer"
+                  className="inline-flex items-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11.5px] sm:text-[12.5px] font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] transition hover:border-[var(--accent-primary)] cursor-pointer whitespace-nowrap"
                 >
                   Learner Profile
                 </button>
@@ -213,15 +203,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Mobile Primary Nav Strip (Matching Reference: Lab | Guides | 30 Lessons | FAQ | About) */}
+          {/* Mobile Primary Nav Strip */}
           <nav className="flex lg:hidden items-center justify-between gap-1 px-2.5 pb-2 pt-0.5 overflow-x-auto no-scrollbar">
             {(
               [
-                ['lab', 'Lab'],
-                ['guides', 'Guides'],
-                ['lessons', '30 Lessons'],
-                ['faq', 'FAQ'],
-                ['about', 'About'],
+                ['lab', 'Visual Lab'],
+                ['lessons', 'Curriculum'],
+                ['prep', 'Interview Prep'],
+                ['about', 'Mission'],
               ] as [TopNavTab, string][]
             ).map(([tab, label]) => {
               const isActive = activeTopTab === tab
@@ -230,84 +219,74 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={tab}
                   type="button"
                   onClick={() => handleTopNav(tab)}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1 shrink-0 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition cursor-pointer ${
                     isActive
                       ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] font-semibold dark:bg-[#302918] dark:text-[#F5F0EA]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                   }`}
                 >
-                  {label}
+                  {tab === 'prep' && !prepUnlocked && (
+                    <Lock className="h-3 w-3 text-[var(--accent-light)]" />
+                  )}
+                  <span>{label}</span>
                 </button>
               )
             })}
           </nav>
         </header>
 
-        {/* 2. HERO TITLE BAR – Visible on Mobile & Desktop */}
-        <div className="flex flex-col md:flex-row border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3.5 py-3.5 md:px-5 md:py-2.5 lg:min-h-[74px] md:items-center md:justify-between gap-2.5 md:gap-3">
-          <div className="min-w-0">
-            <h1 className="font-display text-[21px] sm:text-[22px] lg:text-[21px] font-bold tracking-tight text-[var(--text-main)] leading-[1.2]">
-              Interactive System Design Visualization
-            </h1>
-            <p className="mt-1 md:mt-0.5 text-[13px] text-[var(--text-secondary)] leading-relaxed md:leading-snug">
-              Explore 30 animated lessons and understand how real-world applications work internally.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-[11.5px] md:text-xs font-medium text-[var(--accent-light)] dark:border-[#63532B] dark:bg-[#292315] dark:text-[#F6E39C]">
-              30 Animated Lessons
-            </span>
-            <span className="shrink-0 rounded-full border border-[#4EC0B6]/40 bg-[var(--signal-response-bg)] px-3 py-1 text-[11.5px] md:text-xs font-medium text-[var(--signal-response)]">
-              EN &amp; Tenglish
-            </span>
-            <span className="shrink-0 rounded-full border border-[#65B995]/40 bg-[var(--signal-success-bg)] px-3 py-1 text-[11.5px] md:text-xs font-medium text-[var(--signal-success)]">
-              100% Free · Visual
-            </span>
-          </div>
-        </div>
-
-        {/* 3. TOOLBAR – Reference Mobile Strip ([≡] ... [🔍] [🌐 EN] [☀]) + Full Desktop Toolbar */}
-        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3 py-2 sm:px-5 lg:min-h-[54px] flex items-center justify-between gap-2">
-          {/* Mobile Toolbar Left: Sidebar Drawer Button */}
+        {/* 2. TOOLBAR – Sleek Mobile Action Dock + Full Desktop Toolbar */}
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3 py-2 sm:px-5 lg:min-h-[48px] flex items-center justify-between gap-2">
+          {/* Mobile Toolbar Left: Lessons & Workspace Drawer Pill */}
           <button
             type="button"
             onClick={() => setMobileLessonsOpen(true)}
-            className="flex md:hidden h-9 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] hover:border-[var(--accent-primary)] active:scale-[0.97] transition cursor-pointer"
+            className="inline-flex md:hidden h-9 items-center gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 text-xs font-bold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] shadow-xs hover:border-[var(--accent-primary)] active:scale-[0.97] transition cursor-pointer"
             aria-label="Open 30 lessons menu"
           >
-            <Menu className="h-4 w-4" />
+            <PanelLeftOpen className="h-4 w-4 text-[var(--accent-light)]" />
+            <span>Lessons</span>
           </button>
 
-          {/* Mobile Toolbar Right: Search + Language + Theme */}
-          <div className="flex md:hidden items-center gap-2 ml-auto">
+          {/* Mobile Toolbar Right: Unified Search + Language + Theme Pill Dock */}
+          <div className="inline-flex md:hidden items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-0.5 shadow-xs ml-auto">
             <button
               type="button"
               onClick={onOpenSearch}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
+              className="flex h-8 w-8.5 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-panel)] hover:text-[var(--accent-light)] transition cursor-pointer"
               aria-label="Search lessons"
+              title="Search topics"
             >
               <Search className="h-4 w-4" />
             </button>
 
+            <span className="h-4 w-px bg-[var(--border-subtle)]" />
+
             <button
               type="button"
               onClick={() => setLanguage(language === 'en' ? 'tenglish' : 'en')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 font-mono-code text-xs font-semibold text-[var(--text-main)] hover:border-[var(--accent-primary)] cursor-pointer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-mono-code text-[11.5px] font-bold text-[var(--text-main)] hover:bg-[var(--bg-panel)] transition cursor-pointer"
               aria-label="Toggle language"
               title="Switch EN / Tenglish"
             >
-              <Globe className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+              <Languages className="h-3.5 w-3.5 text-[var(--signal-response)]" />
               <span>{language === 'en' ? 'EN' : 'TE'}</span>
             </button>
+
+            <span className="h-4 w-px bg-[var(--border-subtle)]" />
 
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] cursor-pointer"
+              className="flex h-8 w-8.5 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-panel)] hover:text-[var(--accent-light)] transition cursor-pointer"
               aria-label="Toggle theme"
+              title="Switch theme"
             >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-[var(--accent-light)]" />
+              ) : (
+                <Moon className="h-4 w-4 text-[#6949B8]" />
+              )}
             </button>
           </div>
 

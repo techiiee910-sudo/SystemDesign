@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Keyboard,
   Layers,
+  Lock,
   Play,
   Sparkles,
   Zap,
@@ -130,7 +131,7 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
   onOpenLessonInWorkbench,
   onSwitchSection,
 }) => {
-  const { language } = useLabStore()
+  const { language, prepUnlocked } = useLabStore()
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0)
   const [mobileGuideOpen, setMobileGuideOpen] = useState(false)
   const [openChapterMobile, setOpenChapterMobile] = useState<string>('fundamentals')
@@ -140,12 +141,16 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
       {/* 1. COMPACT SIMULATOR CALLOUT STRIP (Full-Width Edge-to-Edge) */}
       <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]">
         <div className="w-full flex flex-wrap items-center justify-between gap-3 sm:gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <div className="space-y-0.5 max-w-3xl">
-            <div className="font-display text-sm font-bold text-[var(--text-main)]">
-              What happens when 100,000 users open your app at once?
+          <div className="space-y-1 max-w-3xl">
+            <div className="inline-flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--signal-response)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--signal-response)] animate-pulse" />
+              <span>Interactive Sandbox</span>
             </div>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Run a request with a cold cache, then toggle on Redis Cache & Async Queue. Watch when servers hit disk storage and when they skip it in 1ms.
+            <div className="font-display text-sm sm:text-[15px] font-extrabold text-[var(--text-main)]">
+              What happens when <span className="heading-highlight">100,000 users</span> open your app at once?
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Run a request with a cold cache, then toggle on Redis Cache &amp; Async Queue. Watch when servers hit disk storage and when they skip it in 1ms.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -200,19 +205,46 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
         </div>
 
         {/* 2. WHAT IS SYSTEM DESIGN VISUALIZATION (Full-Width 3-Card Engineering Grid) */}
-        <section className="hidden md:block space-y-4">
-          <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--text-main)]">
-            What Is System Design Visualization on System Design Visualized?
-          </h2>
+        <section className="hidden md:block space-y-5">
+          <div className="space-y-2">
+            <span className="section-kicker">01 · Platform Overview</span>
+            <h2 className="font-display text-2xl sm:text-[27px] font-extrabold tracking-tight text-[var(--text-main)]">
+              What Is <span className="heading-highlight">System Design Visualization</span>?
+            </h2>
+          </div>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
-              System design visualization turns the invisible, concurrent traffic happening inside modern applications into clear, step-by-step visual mechanics. On <strong className="text-[var(--text-main)]">System Design Visualized</strong>, every core building block—Clients, API Gateways, Load Balancers, App Servers, Redis Caches, Database Replicas, Shards, Message Queues, CDNs, and Circuit Breakers—is rendered as a synchronized isometric animation directly in your browser.
+            <div className="rounded-xl border border-[var(--border-subtle)] border-t-[3px] border-t-[var(--accent-primary)] bg-[var(--bg-card)] p-5 space-y-2 shadow-xs">
+              <div className="font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--accent-light)]">
+                01 · Visual Mechanics
+              </div>
+              <h3 className="font-display text-[15px] font-bold text-[var(--text-main)]">
+                Live Isometric Architecture
+              </h3>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                System design visualization turns invisible concurrent traffic into clear step-by-step mechanics. Every building block—API Gateways, Load Balancers, Redis Caches, Shards, and Circuit Breakers—runs as a synchronized isometric animation directly in your browser.
+              </p>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Traditional textbooks explain caching, database sharding, CAP theorem, and microservices with static boxes and arrows that freeze a dynamic system into one frame. System Design Visualized solves that problem by animating each state transition step by step—trace DNS lookups, watch cold cache misses warm Redis, and observe how Load Balancers reroute around crashes.
+            <div className="rounded-xl border border-[var(--border-subtle)] border-t-[3px] border-t-[var(--signal-response)] bg-[var(--bg-card)] p-5 space-y-2 shadow-xs">
+              <div className="font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--signal-response)]">
+                02 · State Transitions
+              </div>
+              <h3 className="font-display text-[15px] font-bold text-[var(--text-main)]">
+                Beyond Static Textbooks
+              </h3>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                Static boxes and arrows freeze dynamic systems into one frame. System Design Visualized animates every state transition step by step—trace DNS lookups, watch cold cache misses warm Redis, and observe how Load Balancers reroute around crashes.
+              </p>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Every module runs 100% locally in your browser with zero installation, zero registration, and zero paywalls. Across <strong className="text-[var(--text-main)]">6 structured chapters and 30 animated lessons</strong>, the platform takes you from Day 01 fundamentals to designing bit.ly, WhatsApp, Instagram, YouTube, and Netflix.
+            <div className="rounded-xl border border-[var(--border-subtle)] border-t-[3px] border-t-[var(--signal-success)] bg-[var(--bg-card)] p-5 space-y-2 shadow-xs">
+              <div className="font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--signal-success)]">
+                03 · Zero-Setup Lab
+              </div>
+              <h3 className="font-display text-[15px] font-bold text-[var(--text-main)]">
+                30 Lessons · 100% Browser
+              </h3>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                Every module runs locally with zero installation, zero registration, and zero paywalls. Across <strong className="text-[var(--text-main)]">6 structured chapters and 30 animated lessons</strong>, go from Day 01 fundamentals to designing bit.ly, WhatsApp, Instagram, YouTube, and Netflix.
+              </p>
             </div>
           </div>
         </section>
@@ -220,9 +252,12 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
         {/* 3. HOW TO USE STEP BY STEP + SHORTCUTS TABLE (Full-Width 2-Column Split) */}
         <section className="hidden md:grid md:grid-cols-12 gap-6 items-start">
           <div className="md:col-span-7 space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[var(--text-main)]">
-              How to Use the System Design Visualized Workbench Step by Step
-            </h2>
+            <div className="space-y-2">
+              <span className="section-kicker">02 · Quick Workflow</span>
+              <h2 className="font-display text-2xl font-extrabold text-[var(--text-main)]">
+                How to Use the Workbench <span className="heading-highlight">Step by Step</span>
+              </h2>
+            </div>
             <p className="text-sm text-[var(--text-secondary)]">
               You can launch any architecture visualization in seconds using the interactive workbench at the top of this page:
             </p>
@@ -278,9 +313,12 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
         {/* 4 & 5. CORE TOPICS COVERED + EXAMPLE WALKTHROUGH (Full-Width 2-Column Split) */}
         <div className="hidden md:grid md:grid-cols-12 gap-6 items-start">
           <section className="md:col-span-7 space-y-4">
-            <h2 className="font-display text-xl font-bold text-[var(--text-main)] sm:text-2xl">
-              Core Topics Covered by This System Design Visualization Lab
-            </h2>
+            <div className="space-y-2">
+              <span className="section-kicker">03 · Core Architecture Topics</span>
+              <h2 className="font-display text-xl font-extrabold text-[var(--text-main)] sm:text-2xl">
+                Core Topics Covered in This <span className="heading-highlight">Visual Lab</span>
+              </h2>
+            </div>
             <p className="text-sm text-[var(--text-secondary)]">
               Rather than offering isolated static diagrams, System Design Visualized connects every layer of backend architecture inside one unified environment:
             </p>
@@ -345,12 +383,12 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
           </section>
 
           {/* 5. EXAMPLE WALKTHROUGH */}
-          <section className="md:col-span-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 space-y-3">
-            <div className="inline-flex items-center gap-1.5 font-mono-code text-[11px] font-semibold text-[var(--accent-light)]">
+          <section className="md:col-span-5 rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--accent-primary)] bg-[var(--bg-card)] p-6 space-y-3 shadow-xs">
+            <div className="inline-flex items-center gap-1.5 font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--accent-light)]">
               <Zap className="h-3.5 w-3.5" />
-              EXAMPLE WALKTHROUGH: FROM USER REQUEST TO 1MS CACHE HIT
+              EXAMPLE WALKTHROUGH: 120MS → 1MS CACHE HIT
             </div>
-            <h3 className="font-display text-lg font-bold text-[var(--text-main)]">
+            <h3 className="font-display text-lg font-extrabold text-[var(--text-main)]">
               Watch How Caching Eliminates Database Bottlenecks
             </h3>
             <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -372,66 +410,85 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
 
         {/* 6. DEEP-DIVE SYSTEM DESIGN GUIDES GRID */}
         <section id="deep-dive-guides" className="space-y-5">
-          <div>
-            <h2 className="font-display text-xl font-bold text-[var(--text-main)] sm:text-2xl">
-              Deep-Dive System Design Visualization Guides
+          <div className="space-y-2">
+            <span className="section-kicker">04 · Featured Deep Dives</span>
+            <h2 className="font-display text-xl font-extrabold text-[var(--text-main)] sm:text-2xl">
+              Deep-Dive <span className="heading-highlight">System Design Guides</span>
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-[var(--text-secondary)]">
               Jump directly into the most-studied system design concepts and architectures, complete with 7 animated steps and interactive quizzes.
             </p>
           </div>
 
           <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-1 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-3.5 sm:overflow-visible sm:pb-0">
-            {FEATURED_GUIDES.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => onOpenLessonInWorkbench(g.id)}
-                className="min-w-[250px] sm:min-w-0 snap-start flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-left transition hover:border-[var(--accent-primary)] hover:bg-[var(--bg-panel)] cursor-pointer group"
-              >
-                <div className="space-y-2">
-                  <div className="font-mono-code text-[11px] font-medium text-[var(--accent-light)]">
-                    {g.meta}
+            {FEATURED_GUIDES.map((g, idx) => {
+              const accents = [
+                'border-t-[var(--accent-primary)] text-[var(--accent-light)]',
+                'border-t-[var(--signal-response)] text-[var(--signal-response)]',
+                'border-t-[var(--signal-async)] text-[var(--signal-async)]',
+                'border-t-[var(--signal-success)] text-[var(--signal-success)]',
+              ]
+              const tone = accents[idx % accents.length]
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => onOpenLessonInWorkbench(g.id)}
+                  className={`min-w-[250px] sm:min-w-0 snap-start flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] border-t-[3px] ${tone.split(' ')[0]} bg-[var(--bg-card)] p-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-panel)] cursor-pointer group shadow-xs`}
+                >
+                  <div className="space-y-2">
+                    <div className={`font-mono-code text-[11px] font-bold ${tone.split(' ')[1]}`}>
+                      {g.meta}
+                    </div>
+                    <h3 className="font-display text-[15px] font-extrabold text-[var(--text-main)] group-hover:text-[var(--accent-light)] transition">
+                      {g.title}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {g.desc}
+                    </p>
                   </div>
-                  <h3 className="font-display text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--accent-light)] transition">
-                    {g.title}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {g.desc}
-                  </p>
-                </div>
-                <div className="mt-3 pt-2 border-t border-[var(--border-subtle)]/70 flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)] group-hover:text-[var(--accent-light)]">
-                  <span>Open in Workbench</span>
-                  <Play className="h-3 w-3" />
-                </div>
-              </button>
-            ))}
+                  <div className="mt-3 pt-2 border-t border-[var(--border-subtle)]/70 flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)] group-hover:text-[var(--accent-light)]">
+                    <span>Open in Workbench</span>
+                    <Play className="h-3 w-3" />
+                  </div>
+                </button>
+              )
+            })}
           </div>
         </section>
 
         {/* 7. COMPLETE 6 CHAPTERS, 30 ANIMATED LESSONS DIRECTORY */}
         <section id="curriculum-directory" className="space-y-6">
-          <div>
-            <div className="inline-flex items-center gap-1.5 font-mono-code text-[11px] font-semibold text-[var(--accent-light)]">
-              <Layers className="h-3.5 w-3.5" />
-              COMPLETE CURRICULUM DIRECTORY
-            </div>
-            <h2 className="mt-1 font-display text-xl font-bold text-[var(--text-main)] sm:text-2xl">
-              Complete System Design Visualized Curriculum: 6 Chapters, 30 Animated Lessons
+          <div className="space-y-2">
+            <span className="section-kicker">
+              <Layers className="h-3 w-3" />
+              05 · Complete Curriculum
+            </span>
+            <h2 className="font-display text-xl font-extrabold text-[var(--text-main)] sm:text-2xl">
+              6 Chapters, <span className="heading-highlight">30 Animated Lessons</span>
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-[var(--text-secondary)]">
               Select any lesson below to load its interactive isometric visualization directly inside the workbench above.
             </p>
           </div>
 
-          <div className="space-y-3 sm:space-y-6">
-            {CHAPTER_GROUPS.map((group) => {
+          <div className="space-y-3 sm:space-y-5">
+            {CHAPTER_GROUPS.map((group, gIdx) => {
               const lessons = ALL_LESSONS.filter((l) => l.chapterId === group.id)
               const isMobileOpen = openChapterMobile === group.id
+              const chapterBorders = [
+                'border-l-[var(--accent-primary)]',
+                'border-l-[var(--signal-response)]',
+                'border-l-[var(--signal-async)]',
+                'border-l-[var(--signal-success)]',
+                'border-l-[var(--signal-error)]',
+                'border-l-[#4EA6D6]',
+              ]
+              const chapterAccent = chapterBorders[gIdx % chapterBorders.length]
               return (
                 <div
                   key={group.id}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3"
+                  className={`rounded-xl border border-[var(--border-subtle)] border-l-[3px] ${chapterAccent} bg-[var(--bg-panel)] p-3.5 sm:p-5 space-y-2.5 sm:space-y-3`}
                 >
                   <button
                     type="button"
@@ -440,11 +497,11 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
                     }
                     className="flex w-full items-center justify-between gap-2 text-left md:pointer-events-none cursor-pointer md:cursor-default"
                   >
-                    <div className="flex items-baseline gap-2.5 min-w-0">
-                      <span className="font-mono-code text-sm font-bold text-[var(--accent-light)] shrink-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono-code text-xs font-extrabold text-[var(--accent-light)] shrink-0">
                         {group.number}
                       </span>
-                      <h3 className="font-display text-[15px] sm:text-base font-bold text-[var(--text-main)] truncate">
+                      <h3 className="font-display text-[15px] sm:text-base font-extrabold text-[var(--text-main)] truncate">
                         {group.title}
                       </h3>
                     </div>
@@ -497,11 +554,12 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
 
         {/* 8. FREQUENTLY ASKED QUESTIONS */}
         <section id="below-faq" className="space-y-4">
-          <div>
-            <h2 className="font-display text-xl font-bold text-[var(--text-main)] sm:text-2xl">
-              Frequently Asked Questions About System Design Visualized
+          <div className="space-y-2">
+            <span className="section-kicker">06 · Common Questions</span>
+            <h2 className="font-display text-xl font-extrabold text-[var(--text-main)] sm:text-2xl">
+              Frequently Asked <span className="heading-highlight">Questions</span>
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="text-sm text-[var(--text-secondary)]">
               Answers about how the interactive workbench works: topics covered, study order, interview prep, bilingual Tenglish/English support, and local privacy.
             </p>
           </div>
@@ -512,16 +570,25 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
               return (
                 <div
                   key={item.q}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] overflow-hidden self-start"
+                  className={`rounded-xl border overflow-hidden self-start transition ${
+                    isOpen
+                      ? 'border-[var(--accent-border)] bg-[var(--bg-card)] shadow-xs'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-panel)]'
+                  }`}
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left cursor-pointer"
                   >
-                    <span className="font-display text-sm font-semibold text-[var(--text-main)]">
-                      {item.q}
-                    </span>
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <span className="mt-0.5 shrink-0 rounded bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-[var(--accent-light)]">
+                        Q{idx + 1}
+                      </span>
+                      <span className="font-display text-sm font-bold text-[var(--text-main)] leading-snug">
+                        {item.q}
+                      </span>
+                    </div>
                     <ChevronDown
                       className={`h-4 w-4 shrink-0 text-[var(--accent-light)] transition-transform ${
                         isOpen ? 'rotate-180' : ''
@@ -529,7 +596,7 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-[var(--border-subtle)] px-4 py-3 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <div className="border-t border-[var(--border-subtle)] px-4 py-3 text-xs sm:text-sm leading-relaxed text-[var(--text-main)]/85">
                       {item.a}
                     </div>
                   )}
@@ -541,9 +608,9 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
       </div>
 
       {/* 9. FULL-WIDTH PREMIUM FOOTER WITH CREATOR & CODEGENIUS INNOVATIONS COPYRIGHT */}
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-nav)] pt-10 pb-6">
-        <div className="w-full px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 items-start">
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-nav)] pt-7 pb-6 sm:pt-10">
+        <div className="w-full px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+          <div className="grid grid-cols-1 gap-6 md:gap-8 md:grid-cols-12 items-start">
             {/* Brand & Description */}
             <div className="md:col-span-4 space-y-3">
               <div className="flex items-center gap-2.5">
@@ -554,12 +621,12 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <span className="font-display text-base font-bold text-[var(--text-main)]">
-                  System Design Visualized
+                <span className="font-display text-base font-extrabold text-[var(--text-main)]">
+                  System Design <span className="text-[var(--accent-light)]">Visualized</span>
                 </span>
               </div>
               <p className="text-xs leading-relaxed text-[var(--text-secondary)] max-w-sm">
-                Free interactive system design visualization with 30 animated lessons across 6 core chapters in English & Tenglish, running 100% in your browser.
+                Free interactive system design visualization with 30 animated lessons across 6 core chapters in English &amp; Tenglish, running 100% in your browser.
               </p>
               <a
                 href="https://codegeniusinnovations.in/"
@@ -572,57 +639,58 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
               </a>
             </div>
 
-            {/* Workbench Column */}
-            <div className="md:col-span-2 space-y-2.5">
-              <div className="font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Workbench
+            {/* Mobile Side-by-Side 2-Column Links Grid (md:contents preserves 12-col desktop layout) */}
+            <div className="grid grid-cols-2 gap-3 md:contents">
+              {/* Workbench Column */}
+              <div className="md:col-span-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/75 p-3.5 md:rounded-none md:border-none md:bg-transparent md:p-0 space-y-2.5">
+                <div className="font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--accent-light)] md:text-[var(--text-muted)]">
+                  Workbench
+                </div>
+                <div className="flex flex-col items-start gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                  <button type="button" onClick={() => onOpenLessonInWorkbench('day-01')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                    Visual Lab
+                  </button>
+                  <button type="button" onClick={() => onSwitchSection('playground')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                    Playground
+                  </button>
+                  <button type="button" onClick={() => onSwitchSection('exercises')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                    Exercises
+                  </button>
+                  <button type="button" onClick={() => onSwitchSection('reference')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                    Reference
+                  </button>
+                  <button type="button" onClick={() => onSwitchSection('flashcards')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                    Flashcards
+                  </button>
+                </div>
               </div>
-              <div className="flex flex-col items-start gap-2 text-xs text-[var(--text-secondary)]">
-                <button type="button" onClick={() => onOpenLessonInWorkbench('day-01')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  Interactive Tool
-                </button>
-                <button type="button" onClick={() => onSwitchSection('playground')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  Playground
-                </button>
-                <button type="button" onClick={() => onSwitchSection('exercises')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  Exercises
-                </button>
-                <button type="button" onClick={() => onSwitchSection('reference')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  Reference
-                </button>
-                <button type="button" onClick={() => onSwitchSection('flashcards')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  Flashcards
-                </button>
-              </div>
-            </div>
 
-            {/* Resources Column */}
-            <div className="md:col-span-2 space-y-2.5">
-              <div className="font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Resources
-              </div>
-              <div className="flex flex-col items-start gap-2 text-xs text-[var(--text-secondary)]">
-                <button type="button" onClick={() => onSwitchSection('guides')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  Core Guides
-                </button>
-                <button type="button" onClick={() => onSwitchSection('lessons')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  30 Lessons
-                </button>
-                <button type="button" onClick={() => onSwitchSection('pricing')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  Pricing
-                </button>
-                <button type="button" onClick={() => onSwitchSection('about')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  About
-                </button>
-                <button type="button" onClick={() => onSwitchSection('faq')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
-                  FAQ
-                </button>
+              {/* Resources Column */}
+              <div className="md:col-span-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/75 p-3.5 md:rounded-none md:border-none md:bg-transparent md:p-0 space-y-2.5">
+                <div className="font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--signal-response)] md:text-[var(--text-muted)]">
+                  Resources
+                </div>
+                <div className="flex flex-col items-start gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                  <button type="button" onClick={() => onSwitchSection('lessons')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                    Curriculum
+                  </button>
+                  <button type="button" onClick={() => onSwitchSection('prep')} className="inline-flex items-center gap-1 hover:text-[var(--accent-light)] transition cursor-pointer">
+                    {!prepUnlocked && <Lock className="h-3 w-3 text-[var(--accent-light)]" />}
+                    <span>Interview Prep</span>
+                  </button>
+                  <button type="button" onClick={() => onSwitchSection('pricing')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                    Pricing
+                  </button>
+                  <button type="button" onClick={() => onSwitchSection('about')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                    Mission
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Highlighted Creator & Organization Showcase Card */}
             <div className="md:col-span-4 flex md:justify-end">
-              <div className="w-full max-w-sm rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-4 shadow-sm space-y-3">
+              <div className="w-full md:max-w-sm rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-4 shadow-sm space-y-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] font-display text-xs font-extrabold text-[#191817] shadow-xs">
                     NG

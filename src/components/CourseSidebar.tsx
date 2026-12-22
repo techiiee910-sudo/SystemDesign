@@ -218,8 +218,8 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
 
   return (
     <>
-      {/* Compact 240px-255px Desktop Sidebar so Center Visualization gets maximum width */}
-      <div className="hidden lg:flex w-[240px] xl:w-[256px] shrink-0 h-full">{sidebarBody}</div>
+      {/* Compact 232px-248px Desktop Sidebar so Center Visualization gets maximum width */}
+      <div className="hidden lg:flex w-[232px] xl:w-[248px] shrink-0 h-full">{sidebarBody}</div>
 
       {/* Mobile / Tablet Drawer */}
       {mobileOpen && (

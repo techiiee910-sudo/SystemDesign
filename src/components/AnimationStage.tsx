@@ -223,12 +223,12 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
     }
     const isFullScene = visibleNodes.length >= lesson.nodes.length - 1
     const padX = isMobile ? (isFullScene ? 76 : 82) : isFullScene ? 105 : 130
-    const padTop = isMobile ? (isFullScene ? 62 : 70) : isFullScene ? 86 : 115
-    const padBottom = isMobile ? (isFullScene ? 92 : 96) : isFullScene ? 92 : 120
+    const padTop = isMobile ? (isFullScene ? 64 : 70) : isFullScene ? 88 : 115
+    const padBottom = isMobile ? (isFullScene ? 104 : 108) : isFullScene ? 112 : 124
     let w = maxX - minX + padX * 2
     let h = maxY - minY + padTop + padBottom
     const minW = isMobile ? 390 : 510
-    const minH = isMobile ? 225 : 290
+    const minH = isMobile ? 235 : 300
     w = Math.max(w, minW)
     h = Math.max(h, minH)
     if (isMobile) {
@@ -243,34 +243,35 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
     const cx = (minX + maxX) / 2
     const cy = (minY + maxY) / 2
     const vx = Math.round(cx - w / 2)
-    const vy = isMobile
-      ? Math.round(cy - h / 2 + (padBottom - padTop) / 2 - 4)
-      : Math.round(cy - h / 2 - 4)
+    const vy = Math.round(cy - h / 2 + (padBottom - padTop) / 2)
     return `${vx} ${vy} ${Math.round(w)} ${Math.round(h)}`
   }, [lesson.nodes, activeSnapshot.nodeStates, isMobile])
 
   return (
     <div className="flex flex-1 flex-col min-h-0">
       {/* Mobile-First Breadcrumb + Big Topic Heading + Full Readable Description */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3 px-3.5 pt-3 pb-2.5 sm:px-4 sm:pt-2 sm:pb-1.5">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3 px-3.5 pt-3 pb-2.5 sm:px-4 sm:pt-2.5 sm:pb-2">
         {/* Breadcrumb Pills (Top on Mobile, Right on Desktop) */}
-        <div className="flex md:order-2 items-center gap-2 shrink-0">
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] md:border-[#4EC0B6]/35 md:bg-[var(--signal-response-bg)] md:text-[var(--signal-response)] md:px-2 md:py-0.5 md:text-[11px]">
+        <div className="flex md:order-2 items-center gap-2 shrink-0 flex-wrap">
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--text-secondary)] md:border-[#4EC0B6]/35 md:bg-[var(--signal-response-bg)] md:text-[var(--signal-response)] md:px-2 md:py-0.5 md:text-[11px]">
             <BookOpen className="h-3.5 w-3.5 md:h-3 md:w-3" />
             <span>Tutorials</span>
           </div>
           <span className="md:hidden text-[var(--text-muted)]">—</span>
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--accent-light)] md:border-[var(--border-subtle)] md:bg-[var(--bg-card)] md:text-[var(--text-secondary)] md:px-2 md:py-0.5 md:text-[11px]">
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--accent-light)] md:border-[var(--border-subtle)] md:bg-[var(--bg-card)] md:text-[var(--text-secondary)] md:px-2 md:py-0.5 md:text-[11px]">
             <Layers className="h-3.5 w-3.5 md:h-3 md:w-3 text-[var(--accent-light)]" />
             <span>{chapterTitle}</span>
           </div>
+          <span className="md:hidden inline-flex items-center rounded-md border border-[#4EC0B6]/35 bg-[var(--signal-response-bg)] px-2 py-0.5 font-mono-code text-[10.5px] font-bold text-[var(--signal-response)]">
+            {lesson.dayLabel}
+          </span>
         </div>
 
         <div className="md:order-1 min-w-0 flex-1">
-          <h2 className="font-display text-[22px] sm:text-xl font-bold tracking-tight text-[var(--text-main)] leading-tight">
+          <h2 className="font-display text-[22px] sm:text-xl lg:text-[22px] font-extrabold tracking-tight text-[var(--text-main)] leading-tight border-l-[3px] border-l-[var(--accent-primary)] pl-2.5 md:border-none md:pl-0">
             {lesson.topic}
           </h2>
-          <p className="mt-1 md:mt-0.5 text-[13.5px] sm:text-xs text-[var(--text-secondary)] leading-relaxed md:leading-snug md:truncate">
+          <p className="mt-1.5 md:mt-0.5 text-[13.5px] sm:text-[12.5px] text-[var(--text-main)]/80 md:text-[var(--text-secondary)] leading-relaxed md:leading-snug">
             {lesson.description[language]}
           </p>
         </div>
@@ -308,8 +309,8 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         </div>
       )}
 
-      {/* Maximized Isometric Architecture Stage (Edge-to-edge on mobile, framed card on desktop) */}
-      <div className="mx-0 sm:mx-3 mb-2 flex flex-1 flex-col min-h-[370px] sm:min-h-[395px] rounded-none sm:rounded-xl border-y sm:border border-[var(--border-subtle)] iso-grid-bg overflow-hidden sm:shadow-md">
+      {/* Maximized Isometric Architecture Stage with clean 4-sided card border */}
+      <div className="mx-2.5 sm:mx-3.5 mb-2 flex flex-1 flex-col min-h-[285px] sm:min-h-[340px] lg:min-h-0 rounded-xl border border-[var(--border-strong)] sm:border-[var(--border-subtle)] iso-grid-bg overflow-hidden shadow-sm sm:shadow-md">
         {/* Ultra-Slim Single-Row Status Strip (Desktop/Tablet only) */}
         <div className="hidden sm:flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]/95 px-2.5 py-1 sm:px-3">
           <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono-code text-[var(--text-secondary)]">
@@ -370,7 +371,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         <div
           ref={stageCanvasRef}
           data-stage-zoom="true"
-          className={`relative flex-1 min-h-[320px] sm:min-h-[345px] overflow-hidden ${stageZoom > 1.02 ? 'touch-none cursor-grab active:cursor-grabbing' : 'touch-pan-y'
+          className={`relative flex-1 min-h-[235px] sm:min-h-[280px] lg:min-h-0 overflow-hidden ${stageZoom > 1.02 ? 'touch-none cursor-grab active:cursor-grabbing' : 'touch-pan-y'
             }`}
         >
           <div

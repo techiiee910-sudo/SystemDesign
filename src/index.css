@@ -197,6 +197,8 @@ body {
   background-color: var(--bg-main);
   color: var(--text-main);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -204,6 +206,34 @@ body {
 
 h1, h2, h3, h4, .font-display {
   font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.heading-highlight {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.22em;
+  border-radius: 0.35em;
+  color: var(--accent-light);
+  background: linear-gradient(120deg, var(--accent-soft) 0%, color-mix(in srgb, var(--signal-response) 14%, transparent) 100%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-soft);
+  padding: 0.2rem 0.65rem;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-light);
 }
 
 .font-mono-code, code, pre {

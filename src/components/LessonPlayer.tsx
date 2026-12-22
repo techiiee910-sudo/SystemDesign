@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
 import {
+  ArrowLeft,
+  ArrowRight,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -74,10 +76,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   return (
     <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-2 md:border-none md:bg-transparent md:px-3 md:pb-3 md:pt-1">
-      {/* MOBILE SINGLE-ROW STEP BAR (Matching Reference: [1][2][3][4][5][6][7] [<] [Next >]) */}
+      {/* MOBILE SINGLE-ROW SEGMENTED STEP TRACK + PREV/NEXT */}
       <LayoutGroup id={`steps-mobile-${lesson.id}`}>
-        <div className="flex md:hidden items-center gap-1.5">
-          <div className="grid flex-1 grid-cols-7 gap-1">
+        <div className="flex md:hidden items-center gap-2">
+          <div className="grid flex-1 grid-cols-7 gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-1 shadow-xs">
             {steps.map((s, idx) => {
               const isActive = idx === currentStepIndex
               return (
@@ -86,10 +88,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   type="button"
                   whileTap={prefersReduced ? undefined : { scale: 0.94 }}
                   onClick={() => onStepChange(idx)}
-                  className={`relative h-9 rounded-lg font-mono-code text-xs font-bold transition-colors cursor-pointer flex items-center justify-center ${
+                  className={`relative h-7.5 rounded-lg font-mono-code text-xs font-bold transition-colors cursor-pointer flex items-center justify-center ${
                     isActive
                       ? 'text-[#191817]'
-                      : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                   }`}
                   title={`Step ${s.stepNumber}: ${SHORT_PHASE_LABELS[s.phase] ?? s.phase}`}
                 >
@@ -97,7 +99,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     <motion.span
                       layoutId="mobile-step-pill"
                       transition={springTransition}
-                      className="absolute inset-0 rounded-lg bg-[#E7C86E] shadow-xs ring-1 ring-[#F6E39C]/55"
+                      className="absolute inset-0 rounded-lg bg-[#E7C86E] shadow-xs ring-1 ring-[#F6E39C]/60"
                     />
                   )}
                   <span className="relative z-10">{s.stepNumber}</span>
@@ -106,25 +108,27 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             })}
           </div>
 
-          <button
-            type="button"
-            disabled={currentStepIndex === 0}
-            onClick={() => onStepChange(currentStepIndex - 1)}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-main)] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
-            aria-label="Previous step"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            disabled={currentStepIndex >= total - 1}
-            onClick={() => onStepChange(currentStepIndex + 1)}
-            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg bg-[#E7C86E] px-3 text-xs font-bold text-[#191817] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
-            aria-label="Next step"
-          >
-            <span>Next</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              disabled={currentStepIndex === 0}
+              onClick={() => onStepChange(currentStepIndex - 1)}
+              className="flex h-9.5 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-main)] shadow-xs disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition"
+              aria-label="Previous step"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              disabled={currentStepIndex >= total - 1}
+              onClick={() => onStepChange(currentStepIndex + 1)}
+              className="inline-flex h-9.5 items-center gap-1.5 rounded-xl bg-[#E7C86E] px-3 text-xs font-bold text-[#191817] shadow-xs hover:bg-[#F2D682] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed transition"
+              aria-label="Next step"
+            >
+              <span>Next</span>
+              <ArrowRight className="h-3.5 w-3.5 stroke-[2.5]" />
+            </button>
+          </div>
         </div>
       </LayoutGroup>
 

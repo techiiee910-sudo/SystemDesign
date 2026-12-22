@@ -46,15 +46,15 @@ export const LessonCard: React.FC<LessonCardProps> = ({
         </div>
 
         <div>
-          <h3 className="font-display text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--accent-secondary)] transition">
+          <h3 className="font-display text-[15px] font-extrabold text-[var(--text-main)] group-hover:text-[var(--accent-secondary)] transition leading-snug">
             {lesson.topic}
           </h3>
-          <p className="mt-0.5 font-mono-code text-[11px] text-[var(--accent-light)]">
+          <div className="mt-1 inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-0.5 font-mono-code text-[10.5px] font-semibold text-[var(--accent-light)]">
             Example: {lesson.example}
-          </p>
+          </div>
         </div>
 
-        <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+        <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-main)]/80">
           “{lesson.hook[language]}”
         </p>
       </div>

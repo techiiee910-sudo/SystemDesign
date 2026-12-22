@@ -3,29 +3,28 @@ import type { LanguageCode, ProgressMap } from '../types/lesson'
 
 const STORAGE_KEY_PROGRESS = 'sdv_learning_progress_v1'
 const STORAGE_KEY_META = 'sdv_user_meta_v1'
+const STORAGE_KEY_PREP_UNLOCKED = 'sdv_prep_unlocked_v1'
 
 export type ActiveSection =
   | 'lab'
   | 'lessons'
+  | 'prep'
   | 'playground'
   | 'exercises'
   | 'flashcards'
-  | 'guides'
   | 'reference'
   | 'pricing'
-  | 'faq'
   | 'about'
 
 const VALID_SECTIONS: ActiveSection[] = [
   'lab',
   'lessons',
+  'prep',
   'playground',
   'exercises',
   'flashcards',
-  'guides',
   'reference',
   'pricing',
-  'faq',
   'about',
 ]
 
@@ -202,6 +201,7 @@ interface LabStore {
   replayNonce: number
   autoAdvance: boolean
   soundEnabled: boolean
+  prepUnlocked: boolean
   searchOpen: boolean
   mobileLessonsOpen: boolean
   highlightedRefId: string | null
@@ -224,6 +224,7 @@ interface LabStore {
   setPlaybackSpeed: (speed: 0.5 | 1 | 1.5 | 2) => void
   toggleAutoAdvance: () => void
   toggleSoundEnabled: () => void
+  unlockPrep: () => void
   triggerReplay: () => void
   setSearchOpen: (open: boolean) => void
   setMobileLessonsOpen: (open: boolean) => void
@@ -278,6 +279,13 @@ export const useLabStore = create<LabStore>((set, get) => ({
   replayNonce: 0,
   autoAdvance: initialMeta.autoAdvance ?? false,
   soundEnabled: initialMeta.soundEnabled ?? true,
+  prepUnlocked: (() => {
+    try {
+      return typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEY_PREP_UNLOCKED) === '1'
+    } catch {
+      return false
+    }
+  })(),
   searchOpen: false,
   mobileLessonsOpen: false,
   highlightedRefId: null,
@@ -388,6 +396,14 @@ export const useLabStore = create<LabStore>((set, get) => ({
   toggleSoundEnabled: () => {
     set((s) => ({ soundEnabled: !s.soundEnabled }))
     persistMeta(extractMeta(get()))
+  },
+  unlockPrep: () => {
+    try {
+      localStorage.setItem(STORAGE_KEY_PREP_UNLOCKED, '1')
+    } catch {
+      // ignore storage errors
+    }
+    set({ prepUnlocked: true })
   },
   triggerReplay: () => set((s) => ({ replayNonce: s.replayNonce + 1, isPlaying: true })),
   setSearchOpen: (searchOpen) => set({ searchOpen }),

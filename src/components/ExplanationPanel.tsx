@@ -54,7 +54,7 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
   const learnedCount = Math.min(Math.max(step.stepNumber, 1), 5)
 
   return (
-    <div className="flex w-full lg:w-[325px] xl:w-[355px] shrink-0 flex-col gap-3 px-2.5 py-2 sm:px-3 lg:py-3 lg:pr-3 lg:pl-0 lg:h-full lg:overflow-y-auto">
+    <div className="flex w-full lg:w-[340px] xl:w-[380px] 2xl:w-[410px] shrink-0 flex-col gap-3 px-2.5 py-2 sm:px-3 lg:py-2.5 lg:pr-3 lg:pl-0 lg:h-full lg:overflow-y-auto">
       {/* CARD 1 – STEP EXPLANATION */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -102,24 +102,24 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
           </div>
 
           {/* Heading */}
-          <h3 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-main)] leading-snug">
+          <h3 className="font-display text-[17px] sm:text-[18px] font-extrabold tracking-tight text-[var(--text-main)] leading-snug pb-2 border-b border-[var(--border-subtle)]/75">
             {step.title[language]}
           </h3>
 
           {/* Full Step Explanation Paragraphs */}
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {step.explanation[language].map((para, idx) => (
-              <p key={idx} className="text-[13.5px] leading-[1.6] text-[var(--text-main)]/90">
+              <p key={idx} className="text-[13.5px] leading-[1.68] text-[var(--text-main)]/92">
                 {para}
               </p>
             ))}
           </div>
 
           {/* Highlighted Insight Box (Calm Teal contrast against yellow actions) */}
-          <div className="rounded-lg border border-[#4EC0B6]/35 bg-[var(--signal-response-bg)] p-3 flex items-start gap-2.5">
+          <div className="rounded-lg border border-[#4EC0B6]/40 border-l-[3px] border-l-[var(--signal-response)] bg-[var(--signal-response-bg)] p-3 flex items-start gap-2.5">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--signal-response)]" />
-            <p className="text-[13px] leading-relaxed text-[var(--text-main)]/90">
-              <strong className="font-semibold text-[var(--text-main)]">Insight. </strong>
+            <p className="text-[13px] leading-relaxed text-[var(--text-main)]/95">
+              <strong className="font-bold text-[var(--signal-response)] uppercase font-mono-code text-[11px] tracking-wider mr-1">Key Insight:</strong>
               {step.insight.text[language]}
             </p>
           </div>
@@ -127,19 +127,19 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
           {/* Key Terms (when defined for this step) */}
           {step.terminology && step.terminology.length > 0 && (
             <div className="space-y-1.5 pt-0.5">
-              <div className="flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--signal-async)]">
                 <BookMarked className="h-3 w-3 text-[var(--signal-async)]" />
-                <span>Key Term</span>
+                <span>Key Terminology</span>
               </div>
               {step.terminology.map((t) => (
                 <div
                   key={t.term}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs"
+                  className="rounded-lg border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--signal-async)] bg-[var(--bg-card)] px-3 py-2 text-xs leading-relaxed"
                 >
                   <span className="font-mono-code font-bold text-[var(--signal-async)]">
                     {t.term}:{' '}
                   </span>
-                  <span className="text-[var(--text-secondary)]">{t.definition[language]}</span>
+                  <span className="text-[var(--text-main)]/85">{t.definition[language]}</span>
                 </div>
               ))}
             </div>
@@ -232,7 +232,7 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
       </AnimatePresence>
 
       {/* CARD 2 – YOU'LL LEARN (Collapsible on mobile to avoid scroll clutter, always expanded on desktop) */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 sm:p-4">
+      <div className="rounded-xl border border-[var(--border-subtle)] border-t-2 border-t-[var(--signal-success)]/65 bg-[var(--bg-panel)] p-3.5 sm:p-4 shadow-xs">
         <button
           type="button"
           onClick={() => setOutcomesOpenMobile((v) => !v)}
@@ -240,7 +240,7 @@ export const ExplanationPanel: React.FC<ExplanationPanelProps> = ({
         >
           <div className="flex items-center gap-2">
             <Target className="h-4 w-4 text-[var(--signal-success)]" />
-            <h4 className="font-display text-[13.5px] font-bold text-[var(--text-main)]">
+            <h4 className="font-display text-[14px] font-extrabold text-[var(--text-main)]">
               You'll learn
             </h4>
           </div>

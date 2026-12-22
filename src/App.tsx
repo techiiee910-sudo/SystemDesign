@@ -30,17 +30,14 @@ const ProgressTracker = lazy(() =>
 const SearchModal = lazy(() =>
   import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))
 )
-const CoreGuidesSection = lazy(() =>
-  import('./components/InfoSections').then((m) => ({ default: m.CoreGuidesSection }))
-)
-const FaqSection = lazy(() =>
-  import('./components/InfoSections').then((m) => ({ default: m.FaqSection }))
-)
 const AboutSection = lazy(() =>
   import('./components/InfoSections').then((m) => ({ default: m.AboutSection }))
 )
 const PricingSection = lazy(() =>
   import('./components/InfoSections').then((m) => ({ default: m.PricingSection }))
+)
+const InterviewPrepSection = lazy(() =>
+  import('./components/InterviewPrepSection').then((m) => ({ default: m.InterviewPrepSection }))
 )
 
 const SectionFallback: React.FC = () => (
@@ -163,64 +160,66 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] flex flex-col">
-      <Navbar onOpenSearch={() => setSearchOpen(true)} />
-
-      {/* MAIN WORKSPACE */}
-      {activeSection === 'lab' && (
+      {activeSection === 'lab' ? (
         <>
-          <section className="flex flex-col lg:flex-row lg:h-[calc(100vh-187px)] lg:min-h-[590px] lg:overflow-hidden">
-            {/* LEFT SIDEBAR: Fixed 240px/256px Desktop Course Navigation + Mobile Drawer */}
-            <CourseSidebar
-              mobileOpen={mobileLessonsOpen}
-              onCloseMobile={() => setMobileLessonsOpen(false)}
-            />
+          {/* FULL-SCREEN 100dvh HERO WORKBENCH (Navbar + Interactive Stage + Explanation + Step Player) */}
+          <div className="flex flex-col lg:h-dvh lg:min-h-[600px] lg:overflow-hidden">
+            <Navbar onOpenSearch={() => setSearchOpen(true)} />
 
-            {/* WORKBENCH GRID:
-                Mobile (< lg): LessonPlayer (compact step bar) -> Stage -> ExplanationPanel
-                Desktop (lg+): [Stage | ExplanationPanel] row 1, [LessonPlayer] full-width row 2 */}
-            <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_325px] xl:grid-cols-[minmax(0,1fr)_355px] lg:grid-rows-[minmax(0,1fr)_auto] min-w-0 min-h-0">
-              {/* LESSON PLAYER: Right under Toolbar on Mobile, Full-Width Bottom on Desktop */}
-              <div className="order-1 lg:col-span-2 lg:row-start-2 min-w-0">
-                <LessonPlayer
-                  lesson={lesson}
-                  currentStepIndex={currentStepIndex}
-                  onStepChange={handleStepChange}
-                  onTogglePlay={togglePlaying}
-                  onReplay={triggerReplay}
-                />
-              </div>
+            <section className="flex flex-1 flex-col lg:flex-row min-h-0 lg:overflow-hidden">
+              {/* LEFT SIDEBAR: Fixed Desktop Course Navigation + Mobile Drawer */}
+              <CourseSidebar
+                mobileOpen={mobileLessonsOpen}
+                onCloseMobile={() => setMobileLessonsOpen(false)}
+              />
 
-              {/* CENTER COLUMN: Visualization */}
-              <div className="order-2 lg:col-start-1 lg:row-start-1 flex flex-col min-w-0 min-h-0">
-                <AnimationStage
-                  lesson={lesson}
-                  chapterTitle={chapter.title}
-                  step={step}
-                  language={language}
-                  isPlaying={isPlaying}
-                  playbackSpeed={playbackSpeed}
-                  replayNonce={replayNonce}
-                  onTogglePlay={togglePlaying}
-                  onReplay={triggerReplay}
-                  onSpeedChange={setPlaybackSpeed}
-                />
-              </div>
+              {/* WORKBENCH GRID:
+                  Mobile (< lg): LessonPlayer (compact step bar) -> Stage -> ExplanationPanel
+                  Desktop (lg+): [Stage | ExplanationPanel] row 1, [LessonPlayer] full-width row 2 */}
+              <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_410px] lg:grid-rows-[minmax(0,1fr)_auto] min-w-0 min-h-0">
+                {/* LESSON PLAYER: Right under Toolbar on Mobile, Full-Width Bottom on Desktop */}
+                <div className="order-1 lg:col-span-2 lg:row-start-2 min-w-0">
+                  <LessonPlayer
+                    lesson={lesson}
+                    currentStepIndex={currentStepIndex}
+                    onStepChange={handleStepChange}
+                    onTogglePlay={togglePlaying}
+                    onReplay={triggerReplay}
+                  />
+                </div>
 
-              {/* RIGHT COLUMN: Two Vertically Stacked Explanation Cards */}
-              <div className="order-3 lg:col-start-2 lg:row-start-1 flex flex-col min-w-0 min-h-0 lg:overflow-hidden">
-                <ExplanationPanel
-                  lesson={lesson}
-                  step={step}
-                  currentStepIndex={currentStepIndex}
-                  totalSteps={lesson.steps.length}
-                  language={language}
-                  onStepChange={handleStepChange}
-                  onNextLesson={nextLesson ? () => selectLesson(nextLesson.id, 0) : undefined}
-                  nextLessonTopic={nextLesson ? `${nextLesson.dayLabel} · ${nextLesson.topic}` : undefined}
-                />
+                {/* CENTER COLUMN: Visualization */}
+                <div className="order-2 lg:col-start-1 lg:row-start-1 flex flex-col min-w-0 min-h-0">
+                  <AnimationStage
+                    lesson={lesson}
+                    chapterTitle={chapter.title}
+                    step={step}
+                    language={language}
+                    isPlaying={isPlaying}
+                    playbackSpeed={playbackSpeed}
+                    replayNonce={replayNonce}
+                    onTogglePlay={togglePlaying}
+                    onReplay={triggerReplay}
+                    onSpeedChange={setPlaybackSpeed}
+                  />
+                </div>
+
+                {/* RIGHT COLUMN: Two Vertically Stacked Explanation Cards */}
+                <div className="order-3 lg:col-start-2 lg:row-start-1 flex flex-col min-w-0 min-h-0 lg:overflow-hidden">
+                  <ExplanationPanel
+                    lesson={lesson}
+                    step={step}
+                    currentStepIndex={currentStepIndex}
+                    totalSteps={lesson.steps.length}
+                    language={language}
+                    onStepChange={handleStepChange}
+                    onNextLesson={nextLesson ? () => selectLesson(nextLesson.id, 0) : undefined}
+                    nextLessonTopic={nextLesson ? `${nextLesson.dayLabel} · ${nextLesson.topic}` : undefined}
+                  />
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
 
           {/* BELOW-HERO EDUCATIONAL CONTENT & CURRICULUM DIRECTORY */}
           <BelowFoldContent
@@ -234,6 +233,8 @@ export const App: React.FC = () => {
             }}
           />
         </>
+      ) : (
+        <Navbar onOpenSearch={() => setSearchOpen(true)} />
       )}
 
       {/* 30 LESSONS CATALOG VIEW */}
@@ -331,10 +332,13 @@ export const App: React.FC = () => {
         </main>
       )}
 
-      {activeSection === 'guides' && (
+      {activeSection === 'prep' && (
         <main className="flex-1">
           <Suspense fallback={<SectionFallback />}>
-            <CoreGuidesSection />
+            <InterviewPrepSection
+              onOpenLesson={(lessonId) => selectLesson(lessonId, 0)}
+              onNavigateSection={(sec) => setActiveSection(sec)}
+            />
           </Suspense>
         </main>
       )}
@@ -343,14 +347,6 @@ export const App: React.FC = () => {
         <main className="flex-1">
           <Suspense fallback={<SectionFallback />}>
             <PricingSection onStartFree={() => setActiveSection('lab')} />
-          </Suspense>
-        </main>
-      )}
-
-      {activeSection === 'faq' && (
-        <main className="flex-1">
-          <Suspense fallback={<SectionFallback />}>
-            <FaqSection />
           </Suspense>
         </main>
       )}
