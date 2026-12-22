@@ -61,8 +61,8 @@ const DEFAULT_PHASE_METRICS: Record<StepPhase, StageMetric[]> = {
 export const LESSON_VISUAL_META: Record<string, LessonVisualMeta> = {
   'day-01': {
     zones: [
-      { x: 42, y: 155, w: 310, h: 190, title: 'EDGE ENTRY', subtitle: 'Client → API Gate', tone: 'request' },
-      { x: 385, y: 80, w: 180, h: 335, title: 'COMPUTE TIER', subtitle: 'Redundant Servers', tone: 'response' },
+      { x: 42, y: 145, w: 310, h: 195, title: 'EDGE ENTRY', subtitle: 'Client → API Gate', tone: 'request' },
+      { x: 385, y: 45, w: 180, h: 375, title: 'COMPUTE TIER', subtitle: 'Redundant Servers', tone: 'response' },
       { x: 605, y: 45, w: 245, h: 405, title: 'FAST MEMORY + STORAGE', subtitle: 'Cache · DB · Async Queue', tone: 'success' },
     ],
     phaseMetrics: {

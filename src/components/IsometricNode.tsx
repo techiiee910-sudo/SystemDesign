@@ -121,6 +121,17 @@ const STATE_PALETTE: Record<
   },
 }
 
+const ROLE_ACCENT: Partial<Record<NodeType, { main: string; light: string }>> = {
+  database: { main: '#38A89E', light: '#6FD8CF' },
+  monitor: { main: '#38A89E', light: '#6FD8CF' },
+  cache: { main: '#43A37B', light: '#65B995' },
+  queue: { main: '#8C6BD9', light: '#AD8DF0' },
+  worker: { main: '#8C6BD9', light: '#AD8DF0' },
+  cdn: { main: '#4CA7D6', light: '#87CEFA' },
+  dns: { main: '#4CA7D6', light: '#87CEFA' },
+  network: { main: '#4CA7D6', light: '#87CEFA' },
+}
+
 export const IsometricNode: React.FC<IsometricNodeProps> = ({
   label,
   sublabel,
@@ -139,9 +150,27 @@ export const IsometricNode: React.FC<IsometricNodeProps> = ({
 
   const palette = STATE_PALETTE[state]
   const opacity = state === 'dimmed' ? 0.35 : 1
-  const isErr = state === 'error'
-  const copper = isErr ? '#E16C66' : '#E7C86E'
-  const copperLight = isErr ? '#F4ACA8' : '#F6E39C'
+  const roleTone = ROLE_ACCENT[type]
+  const copper =
+    state === 'error'
+      ? '#E16C66'
+      : state === 'success'
+      ? '#43A37B'
+      : state === 'async'
+      ? '#8C6BD9'
+      : roleTone?.main ?? '#E7C86E'
+  const copperLight =
+    state === 'error'
+      ? '#F4ACA8'
+      : state === 'success'
+      ? '#65B995'
+      : state === 'async'
+      ? '#AD8DF0'
+      : roleTone?.light ?? '#F6E39C'
+  const effectiveAccent =
+    state === 'error' || state === 'success' || state === 'async' || state === 'dimmed'
+      ? palette.accent
+      : roleTone?.light ?? palette.accent
 
   const renderHardware = () => {
     switch (type) {
@@ -167,7 +196,7 @@ export const IsometricNode: React.FC<IsometricNodeProps> = ({
             leftFace={palette.slabLeft}
             rightFace={palette.slabRight}
             copper={copper}
-            accent={palette.accent}
+            accent={effectiveAccent}
             isProcessing={state === 'processing'}
             reducedMotion={reducedMotion}
           />
@@ -190,7 +219,7 @@ export const IsometricNode: React.FC<IsometricNodeProps> = ({
             leftFace={palette.slabLeft}
             rightFace={palette.slabRight}
             copper={copper}
-            accent={palette.accent}
+            accent={effectiveAccent}
             isLoadBalancer={type === 'loadbalancer'}
           />
         )
@@ -222,7 +251,7 @@ export const IsometricNode: React.FC<IsometricNodeProps> = ({
       >
         <GlowIndicator
           state={state}
-          accentColor={palette.accent}
+          accentColor={effectiveAccent}
           glowColor={palette.glow}
           reducedMotion={reducedMotion}
         />
@@ -231,7 +260,7 @@ export const IsometricNode: React.FC<IsometricNodeProps> = ({
           topColor={palette.pedestalTop}
           leftColor={palette.pedestalLeft}
           rightColor={palette.pedestalRight}
-          accentColor={palette.accent}
+          accentColor={effectiveAccent}
           isSelected={isSelected}
         />
 

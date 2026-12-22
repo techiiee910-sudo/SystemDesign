@@ -10,7 +10,6 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'zustand'],
           'vendor-motion': ['framer-motion'],
-          'vendor-three': ['three'],
         },
       },
     },

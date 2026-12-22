@@ -31,6 +31,15 @@ const CHAPTER_ICONS: Record<ChapterId, React.ComponentType<{ className?: string 
   'real-world': Layers,
 }
 
+const CHAPTER_COLORS: Record<ChapterId, string> = {
+  fundamentals: 'text-[var(--accent-light)]',
+  communication: 'text-[var(--signal-response)]',
+  databases: 'text-[var(--signal-async)]',
+  performance: 'text-[var(--signal-success)]',
+  distributed: 'text-[var(--signal-error)]',
+  'real-world': 'text-[#4EA6D6] dark:text-[#6EC5F2]',
+}
+
 export const CourseSidebar: React.FC<CourseSidebarProps> = ({
   mobileOpen = false,
   onCloseMobile,
@@ -94,7 +103,7 @@ export const CourseSidebar: React.FC<CourseSidebarProps> = ({
                   ) : (
                     <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-light)]" />
                   )}
-                  <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-light)]" />
+                  <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${CHAPTER_COLORS[group.id] ?? 'text-[var(--accent-light)]'}`} />
                   <span className="text-[12.5px] font-semibold leading-snug text-[var(--text-main)]">
                     {group.number}. {group.title}
                   </span>

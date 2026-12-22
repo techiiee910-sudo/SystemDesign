@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
 import {
   ChevronLeft,
   ChevronRight,
@@ -32,8 +33,12 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   onTogglePlay,
   onReplay,
 }) => {
+  const prefersReduced = useReducedMotion() ?? false
   const steps = lesson.steps
   const total = steps.length
+  const springTransition = prefersReduced
+    ? { duration: 0 }
+    : { type: 'spring' as const, stiffness: 430, damping: 33, mass: 0.85 }
 
   // Keyboard shortcuts: Right Arrow, Left Arrow, Space, R
   useEffect(() => {
@@ -95,7 +100,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               type="button"
               disabled={currentStepIndex === 0}
               onClick={() => onStepChange(currentStepIndex - 1)}
-              className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--text-secondary)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 text-xs font-semibold text-[var(--text-main)] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
               aria-label="Previous step"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -105,7 +110,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               type="button"
               disabled={currentStepIndex >= total - 1}
               onClick={() => onStepChange(currentStepIndex + 1)}
-              className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#E7C86E] px-3 text-xs font-semibold text-[#191817] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#E7C86E] px-3 text-xs font-semibold text-[#191817] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
               aria-label="Next step"
             >
               <span>Next</span>
@@ -114,83 +119,125 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           </div>
         </div>
 
-        {/* MOBILE SYMMETRICAL 7-COLUMN STEP BAR */}
-        <div className="grid grid-cols-7 gap-1 md:hidden">
-          {steps.map((s, idx) => {
-            const isActive = idx === currentStepIndex
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onStepChange(idx)}
-                className={`h-9 rounded-lg font-mono-code text-xs font-semibold transition cursor-pointer flex items-center justify-center ${
-                  isActive
-                    ? 'bg-[#E7C86E] text-[#191817] shadow-sm ring-1 ring-[#F6E39C]/50'
-                    : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
-                }`}
-                title={`Step ${s.stepNumber}: ${SHORT_PHASE_LABELS[s.phase] ?? s.phase}`}
-              >
-                {s.stepNumber}
-              </button>
-            )
-          })}
-        </div>
+        {/* MOBILE SYMMETRICAL 7-COLUMN STEP BAR WITH SLIDING HIGHLIGHT */}
+        <LayoutGroup id={`steps-mobile-${lesson.id}`}>
+          <div className="grid grid-cols-7 gap-1 md:hidden">
+            {steps.map((s, idx) => {
+              const isActive = idx === currentStepIndex
+              return (
+                <motion.button
+                  key={s.id}
+                  type="button"
+                  whileTap={prefersReduced ? undefined : { scale: 0.94 }}
+                  onClick={() => onStepChange(idx)}
+                  className={`relative h-9 rounded-lg font-mono-code text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center ${
+                    isActive
+                      ? 'text-[#191817]'
+                      : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
+                  }`}
+                  title={`Step ${s.stepNumber}: ${SHORT_PHASE_LABELS[s.phase] ?? s.phase}`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="mobile-step-pill"
+                      transition={springTransition}
+                      className="absolute inset-0 rounded-lg bg-[#E7C86E] shadow-sm ring-1 ring-[#F6E39C]/55"
+                    />
+                  )}
+                  <span className="relative z-10">{s.stepNumber}</span>
+                </motion.button>
+              )
+            })}
+          </div>
+        </LayoutGroup>
 
-        {/* DESKTOP CENTER: 7 Step Pills with Expanded Active Label */}
-        <div className="hidden md:flex flex-1 flex-wrap items-center justify-center gap-1.5 min-w-[260px]">
-          {steps.map((s, idx) => {
-            const isActive = idx === currentStepIndex
-            const shortLabel = SHORT_PHASE_LABELS[s.phase] ?? s.phase
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onStepChange(idx)}
-                className={`h-10 rounded-xl font-medium text-[13px] transition cursor-pointer flex items-center justify-center ${
-                  isActive
-                    ? 'bg-[#E7C86E] px-3.5 text-[#191817] font-semibold shadow-sm gap-2'
-                    : 'min-w-[46px] flex-1 max-w-[66px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)]'
-                }`}
-                title={`Step ${s.stepNumber}: ${s.phase}`}
-              >
-                {isActive ? (
-                  <>
-                    <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#191817]/18 text-xs font-bold text-[#191817]">
-                      {s.stepNumber}
-                    </span>
-                    <span className="whitespace-nowrap">{shortLabel}</span>
-                  </>
-                ) : (
-                  <span>{s.stepNumber}</span>
-                )}
-              </button>
-            )
-          })}
-        </div>
+        {/* DESKTOP CENTER: Smooth Layout-Animated 7 Step Pills */}
+        <LayoutGroup id={`steps-desktop-${lesson.id}`}>
+          <div className="hidden md:flex flex-1 flex-wrap items-center justify-center gap-1.5 min-w-[260px]">
+            {steps.map((s, idx) => {
+              const isActive = idx === currentStepIndex
+              const shortLabel = SHORT_PHASE_LABELS[s.phase] ?? s.phase
+              return (
+                <motion.button
+                  key={s.id}
+                  layout
+                  transition={springTransition}
+                  whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+                  type="button"
+                  onClick={() => onStepChange(idx)}
+                  className={`relative h-10 rounded-xl font-medium text-[13px] cursor-pointer flex items-center justify-center overflow-hidden ${
+                    isActive
+                      ? 'px-3.5 text-[#191817] font-semibold gap-2'
+                      : 'min-w-[46px] flex-1 max-w-[66px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)]'
+                  }`}
+                  title={`Step ${s.stepNumber}: ${s.phase}`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="desktop-step-pill"
+                      transition={springTransition}
+                      className="absolute inset-0 rounded-xl bg-[#E7C86E] shadow-sm"
+                    />
+                  )}
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {isActive ? (
+                      <motion.span
+                        key="active"
+                        initial={prefersReduced ? false : { opacity: 0, x: 6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={prefersReduced ? undefined : { opacity: 0, x: -6 }}
+                        transition={{ duration: prefersReduced ? 0 : 0.16 }}
+                        className="relative z-10 flex items-center gap-2"
+                      >
+                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#191817]/18 text-xs font-bold text-[#191817]">
+                          {s.stepNumber}
+                        </span>
+                        <span className="whitespace-nowrap">{shortLabel}</span>
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="idle"
+                        initial={prefersReduced ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={prefersReduced ? undefined : { opacity: 0 }}
+                        transition={{ duration: prefersReduced ? 0 : 0.12 }}
+                        className="relative z-10"
+                      >
+                        {s.stepNumber}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </motion.button>
+              )
+            })}
+          </div>
+        </LayoutGroup>
 
         {/* DESKTOP RIGHT: < Previous & Next > Buttons */}
         <div className="hidden md:flex items-center gap-2 ml-auto sm:ml-0">
-          <button
+          <motion.button
+            whileTap={prefersReduced ? undefined : { scale: 0.96 }}
             type="button"
             disabled={currentStepIndex === 0}
             onClick={() => onStepChange(currentStepIndex - 1)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 text-[13px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 text-[13px] font-semibold text-[var(--text-main)] transition-colors hover:border-[var(--accent-primary)] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             title="Previous step (Left Arrow)"
           >
             <ChevronLeft className="h-4 w-4" />
             <span>Previous</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            whileTap={prefersReduced ? undefined : { scale: 0.96 }}
             type="button"
             disabled={currentStepIndex >= total - 1}
             onClick={() => onStepChange(currentStepIndex + 1)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#E7C86E] px-5 text-[13px] font-semibold text-[#191817] transition hover:bg-[#F2D682] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#E7C86E] px-5 text-[13px] font-semibold text-[#191817] transition-colors hover:bg-[#F2D682] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             title="Next step (Right Arrow)"
           >
             <span>Next</span>
             <ChevronRight className="h-4 w-4" />
-          </button>
+          </motion.button>
         </div>
       </div>
     </div>

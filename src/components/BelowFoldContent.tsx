@@ -138,10 +138,10 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
 
   return (
     <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-main)]">
-      {/* 1. COMPACT SIMULATOR CALLOUT STRIP (Matching "What happens when you run cat hello.txt?") */}
+      {/* 1. COMPACT SIMULATOR CALLOUT STRIP (Full-Width Edge-to-Edge) */}
       <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]">
-        <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3 sm:gap-4 px-4 py-4 sm:px-6">
-          <div className="space-y-0.5 max-w-2xl">
+        <div className="w-full flex flex-wrap items-center justify-between gap-3 sm:gap-4 px-4 py-4 sm:px-6 lg:px-8">
+          <div className="space-y-0.5 max-w-3xl">
             <div className="font-display text-sm font-bold text-[var(--text-main)]">
               What happens when 100,000 users open your app at once?
             </div>
@@ -165,8 +165,8 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
         </div>
       </div>
 
-      {/* MAIN EDITORIAL BODY CONTAINER */}
-      <div className="mx-auto max-w-[1160px] px-3.5 py-7 sm:px-6 sm:py-12 space-y-8 sm:space-y-14">
+      {/* MAIN FULL-WIDTH EDITORIAL BODY CONTAINER */}
+      <div className="w-full px-4 py-7 sm:px-6 sm:py-10 lg:px-8 space-y-8 sm:space-y-12">
         {/* MOBILE COLLAPSIBLE GUIDE TRIGGER (keeps mobile fast & focused on interactive cards) */}
         <div className="md:hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] overflow-hidden">
           <button
@@ -194,58 +194,62 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
                 Every core building block—API Gateways, Load Balancers, Redis Caches, Database Shards, Message Queues, and Circuit Breakers—is rendered as an interactive animation in your browser.
               </p>
               <p>
-                Pick any lesson from <strong className="text-[var(--text-main)]">30 Lessons</strong> above, switch between <strong className="text-[var(--text-main)]">Isometric SVG</strong> and <strong className="text-[var(--text-main)]">3D Orbit</strong>, toggle <strong className="text-[var(--text-main)]">TE / EN</strong> anytime, and test your knowledge on Step 7.
+                Pick any lesson from <strong className="text-[var(--text-main)]">30 Lessons</strong> above, tap any node on the isometric canvas to inspect it, toggle <strong className="text-[var(--text-main)]">TE / EN</strong> anytime, and test your knowledge on Step 7.
               </p>
             </div>
           )}
         </div>
 
-        {/* 2. WHAT IS SYSTEM DESIGN VISUALIZATION (Desktop & Tablet) */}
-        <section className="hidden md:block space-y-4 max-w-4xl">
+        {/* 2. WHAT IS SYSTEM DESIGN VISUALIZATION (Full-Width 3-Card Engineering Grid) */}
+        <section className="hidden md:block space-y-4">
           <h2 className="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-[var(--text-main)]">
             What Is System Design Visualization on System Design Visualized?
           </h2>
-          <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            System design visualization turns the invisible, concurrent traffic happening inside modern applications into clear, step-by-step visual mechanics. On <strong className="text-[var(--text-main)]">System Design Visualized</strong>, every core building block—Clients, API Gateways, Load Balancers, App Servers, Redis Caches, Database Replicas, Shards, Message Queues, CDNs, and Circuit Breakers—is rendered as a synchronized isometric animation directly in your browser.
-          </p>
-          <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            Traditional textbooks explain caching, database sharding, CAP theorem, and microservices with static boxes and arrows that freeze a dynamic system into one frame. System Design Visualized solves that problem by animating each state transition step by step. You can trace a DNS lookup, watch an orange request miss cache and warm Redis, and observe how a Load Balancer reroutes traffic the instant a server node crashes.
-          </p>
-          <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
-            Every module runs 100% locally in your browser with zero installation, zero registration, and zero paywalls. Across <strong className="text-[var(--text-main)]">6 structured chapters and 30 animated lessons</strong>, the platform takes you from Day 01 fundamentals to designing bit.ly, WhatsApp, Instagram, YouTube, and Netflix.
-          </p>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              System design visualization turns the invisible, concurrent traffic happening inside modern applications into clear, step-by-step visual mechanics. On <strong className="text-[var(--text-main)]">System Design Visualized</strong>, every core building block—Clients, API Gateways, Load Balancers, App Servers, Redis Caches, Database Replicas, Shards, Message Queues, CDNs, and Circuit Breakers—is rendered as a synchronized isometric animation directly in your browser.
+            </div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Traditional textbooks explain caching, database sharding, CAP theorem, and microservices with static boxes and arrows that freeze a dynamic system into one frame. System Design Visualized solves that problem by animating each state transition step by step—trace DNS lookups, watch cold cache misses warm Redis, and observe how Load Balancers reroute around crashes.
+            </div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Every module runs 100% locally in your browser with zero installation, zero registration, and zero paywalls. Across <strong className="text-[var(--text-main)]">6 structured chapters and 30 animated lessons</strong>, the platform takes you from Day 01 fundamentals to designing bit.ly, WhatsApp, Instagram, YouTube, and Netflix.
+            </div>
+          </div>
         </section>
 
-        {/* 3. HOW TO USE STEP BY STEP + SHORTCUTS TABLE (Desktop & Tablet) */}
-        <section className="hidden md:block space-y-5">
-          <h2 className="font-display text-2xl font-bold text-[var(--text-main)]">
-            How to Use the System Design Visualized Workbench Step by Step
-          </h2>
-          <p className="text-[15px] text-[var(--text-secondary)]">
-            You can launch any architecture visualization in seconds using the interactive workbench at the top of this page:
-          </p>
+        {/* 3. HOW TO USE STEP BY STEP + SHORTCUTS TABLE (Full-Width 2-Column Split) */}
+        <section className="hidden md:grid md:grid-cols-12 gap-6 items-start">
+          <div className="md:col-span-7 space-y-4">
+            <h2 className="font-display text-2xl font-bold text-[var(--text-main)]">
+              How to Use the System Design Visualized Workbench Step by Step
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)]">
+              You can launch any architecture visualization in seconds using the interactive workbench at the top of this page:
+            </p>
 
-          <ol className="space-y-2.5 text-[15px] text-[var(--text-secondary)] list-decimal pl-5">
-            <li>
-              <strong className="text-[var(--text-main)]">Pick a chapter or lesson</strong> from the left sidebar (or tap the sidebar button on mobile) to switch among all 30 animated lessons.
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Scrub through the isometric animation</strong> using the bottom stepper bar (`1`–`7`), Play/Pause, speed selector (`0.5x`–`2x`), or keyboard shortcuts so requests and responses advance at your pace.
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Follow the synchronized explanation rail</strong> next to the stage—every step pairs live animation with Tenglish or English narratives, an Insight card, and a 5-point learning checklist.
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Search any architecture topic</strong> immediately by pressing <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono-code text-xs text-[var(--text-main)]">⌘K</kbd> / <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono-code text-xs text-[var(--text-main)]">Ctrl+K</kbd> to jump to Redis, Sharding, CAP, Kafka, or Netflix.
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Switch languages or themes</strong> anytime using the globe selector (`Tenglish` / `EN`) and the light/dark toggle in the toolbar.
-            </li>
-          </ol>
+            <ol className="space-y-2.5 text-sm text-[var(--text-secondary)] list-decimal pl-5">
+              <li>
+                <strong className="text-[var(--text-main)]">Pick a chapter or lesson</strong> from the left sidebar (or tap the <strong className="text-[var(--text-main)]">30 Lessons</strong> button on mobile) to switch among all 30 animated lessons.
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Scrub through the isometric animation</strong> using the bottom stepper bar (<code className="text-[var(--accent-light)]">1</code>–<code className="text-[var(--accent-light)]">7</code>), Play/Pause, speed selector (<code className="text-[var(--accent-light)]">0.5x</code>–<code className="text-[var(--accent-light)]">2x</code>), or keyboard shortcuts.
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Follow the synchronized explanation rail</strong> next to the stage—every step pairs live animation with Tenglish or English narratives, an Insight card, Interview Quick Sheet, and a 5-point checklist.
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Search any architecture topic</strong> immediately by pressing <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono-code text-xs text-[var(--text-main)]">⌘K</kbd> / <kbd className="rounded border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1.5 py-0.5 font-mono-code text-xs text-[var(--text-main)]">Ctrl+K</kbd> to jump to Redis, Sharding, CAP, Kafka, or Netflix.
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Switch languages or themes</strong> anytime using the globe selector (<code className="text-[var(--accent-light)]">Tenglish</code> / <code className="text-[var(--accent-light)]">EN</code>) and the light/dark toggle in the toolbar.
+              </li>
+            </ol>
+          </div>
 
           {/* Keyboard Shortcuts Table */}
-          <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)]">
-            <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3.5 sm:px-4 py-2.5 text-xs font-semibold text-[var(--text-main)]">
+          <div className="md:col-span-5 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)]">
+            <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-4 py-2.5 text-xs font-semibold text-[var(--text-main)]">
               <Keyboard className="h-3.5 w-3.5 text-[var(--accent-light)]" />
               <span>Workbench Keyboard Shortcuts</span>
             </div>
@@ -253,17 +257,17 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
-                    <th className="px-3 sm:px-4 py-2.5 font-mono-code font-semibold w-32 sm:w-44">Shortcut</th>
-                    <th className="px-3 sm:px-4 py-2.5 font-semibold">Action in System Design Visualized</th>
+                    <th className="px-4 py-2.5 font-mono-code font-semibold w-40">Shortcut</th>
+                    <th className="px-4 py-2.5 font-semibold">Action in Workbench</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)]/70">
                   {SHORTCUT_ROWS.map((row) => (
                     <tr key={row.key}>
-                      <td className="px-3 sm:px-4 py-2.5 font-mono-code font-semibold text-[var(--accent-light)] whitespace-nowrap">
+                      <td className="px-4 py-2.5 font-mono-code font-semibold text-[var(--accent-light)] whitespace-nowrap">
                         {row.key}
                       </td>
-                      <td className="px-3 sm:px-4 py-2.5 text-[var(--text-secondary)]">{row.action}</td>
+                      <td className="px-4 py-2.5 text-[var(--text-secondary)]">{row.action}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -272,98 +276,100 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
           </div>
         </section>
 
-        {/* 4. CORE TOPICS COVERED (Desktop & Tablet) */}
-        <section className="hidden md:block space-y-4">
-          <h2 className="font-display text-xl font-bold text-[var(--text-main)] sm:text-2xl">
-            Core Topics Covered by This System Design Visualization Lab
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Rather than offering isolated static diagrams, System Design Visualized connects every layer of backend architecture inside one unified environment:
-          </p>
-          <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
-            <li>
-              <strong className="text-[var(--text-main)]">Fundamentals & Microservices:</strong> Watch how small apps evolve into smart-city architectures, compare{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-02')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                Client-Server Architecture
-              </button>{' '}
-              and trace independent{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-05')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                Monolithic vs Microservices
-              </button>{' '}
-              scaling.
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Networking, REST & Security:</strong> Trace domain lookups in{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-03')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                DNS, HTTP & HTTPS
-              </button>
-              , UPI JSON payloads in REST APIs, AuthN vs AuthZ, Token Bucket Rate Limiting, and global{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-18')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                CDN Edge Caching
-              </button>.
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Databases, Indexing & Sharding:</strong> Compare SQL vs NoSQL, jump straight to rows with B-Tree Indexing, replicate reads for live cricket traffic, partition 1.4B rows via{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-09')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                Database Sharding
-              </button>
-              , and enforce{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-24')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                ACID Properties
-              </button>.
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Caching, Queues & Load Balancing:</strong> Cut latency 100x with{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-10')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                Caching
-              </button>{' '}
-              and{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-11')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                Redis
-              </button>
-              , decouple order pipelines with Message Queues, and distribute traffic via Load Balancing.
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Distributed Resilience & Real-World Systems:</strong> Master{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-20')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                CAP Theorem
-              </button>
-              , Circuit Breakers, Observability, and full architectures for{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-27')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                WhatsApp
-              </button>
-              , YouTube, and{' '}
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-30')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
-                Netflix
-              </button>.
-            </li>
-          </ul>
-        </section>
+        {/* 4 & 5. CORE TOPICS COVERED + EXAMPLE WALKTHROUGH (Full-Width 2-Column Split) */}
+        <div className="hidden md:grid md:grid-cols-12 gap-6 items-start">
+          <section className="md:col-span-7 space-y-4">
+            <h2 className="font-display text-xl font-bold text-[var(--text-main)] sm:text-2xl">
+              Core Topics Covered by This System Design Visualization Lab
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)]">
+              Rather than offering isolated static diagrams, System Design Visualized connects every layer of backend architecture inside one unified environment:
+            </p>
+            <ul className="space-y-2.5 text-sm text-[var(--text-secondary)]">
+              <li>
+                <strong className="text-[var(--text-main)]">Fundamentals & Microservices:</strong> Watch how small apps evolve into smart-city architectures, compare{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-02')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  Client-Server Architecture
+                </button>{' '}
+                and trace independent{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-05')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  Monolithic vs Microservices
+                </button>{' '}
+                scaling.
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Networking, REST & Security:</strong> Trace domain lookups in{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-03')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  DNS, HTTP & HTTPS
+                </button>
+                , UPI JSON payloads in REST APIs, AuthN vs AuthZ, Token Bucket Rate Limiting, and global{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-18')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  CDN Edge Caching
+                </button>.
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Databases, Indexing & Sharding:</strong> Compare SQL vs NoSQL, jump straight to rows with B-Tree Indexing, replicate reads for live cricket traffic, partition 1.4B rows via{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-09')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  Database Sharding
+                </button>
+                , and enforce{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-24')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  ACID Properties
+                </button>.
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Caching, Queues & Load Balancing:</strong> Cut latency 100x with{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-10')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  Caching
+                </button>{' '}
+                and{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-11')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  Redis
+                </button>
+                , decouple order pipelines with Message Queues, and distribute traffic via Load Balancing.
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Distributed Resilience & Real-World Systems:</strong> Master{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-20')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  CAP Theorem
+                </button>
+                , Circuit Breakers, Observability, and full architectures for{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-27')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  WhatsApp
+                </button>
+                , YouTube, and{' '}
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-30')} className="text-[var(--accent-light)] underline decoration-[var(--accent-border)] hover:text-[var(--accent-primary)] cursor-pointer">
+                  Netflix
+                </button>.
+              </li>
+            </ul>
+          </section>
 
-        {/* 5. EXAMPLE WALKTHROUGH (Desktop & Tablet) */}
-        <section className="hidden md:block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 space-y-3">
-          <div className="inline-flex items-center gap-1.5 font-mono-code text-[11px] font-semibold text-[var(--accent-light)]">
-            <Zap className="h-3.5 w-3.5" />
-            EXAMPLE WALKTHROUGH: FROM USER REQUEST TO 1MS CACHE HIT
-          </div>
-          <h3 className="font-display text-lg font-bold text-[var(--text-main)]">
-            Watch How Caching Eliminates Database Bottlenecks
-          </h3>
-          <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
-            Select <button type="button" onClick={() => onOpenLessonInWorkbench('day-10')} className="text-[var(--accent-light)] underline cursor-pointer">Day 10 · Caching</button> directly in the workbench above:
-          </p>
-          <ul className="space-y-1.5 text-xs sm:text-sm text-[var(--text-secondary)]">
-            <li>
-              <strong className="text-[var(--text-main)]">Starting state:</strong> Thousands of map users query the exact same location coordinates directly against slow disk storage (`~120ms`).
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Live visualization:</strong> Request #1 misses RAM, fetches from the Geo Database, and warms Redis with a TTL. Request #2 hits RAM directly and returns in `1ms` with zero database load.
-            </li>
-            <li>
-              <strong className="text-[var(--text-main)]">Immediate study takeaway:</strong> The explanation cards clarify cache-aside logic, why TTL prevents stale data, and when LRU eviction clears space.
-            </li>
-          </ul>
-        </section>
+          {/* 5. EXAMPLE WALKTHROUGH */}
+          <section className="md:col-span-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 space-y-3">
+            <div className="inline-flex items-center gap-1.5 font-mono-code text-[11px] font-semibold text-[var(--accent-light)]">
+              <Zap className="h-3.5 w-3.5" />
+              EXAMPLE WALKTHROUGH: FROM USER REQUEST TO 1MS CACHE HIT
+            </div>
+            <h3 className="font-display text-lg font-bold text-[var(--text-main)]">
+              Watch How Caching Eliminates Database Bottlenecks
+            </h3>
+            <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+              Select <button type="button" onClick={() => onOpenLessonInWorkbench('day-10')} className="text-[var(--accent-light)] underline cursor-pointer">Day 10 · Caching</button> directly in the workbench above:
+            </p>
+            <ul className="space-y-2 text-xs sm:text-sm text-[var(--text-secondary)]">
+              <li>
+                <strong className="text-[var(--text-main)]">Starting state:</strong> Thousands of map users query the exact same location coordinates directly against slow disk storage (<code className="text-[var(--signal-error)]">~120ms</code>).
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Live visualization:</strong> Request #1 misses RAM, fetches from the Geo Database, and warms Redis with a TTL. Request #2 hits RAM directly and returns in <code className="text-[var(--signal-success)]">1ms</code> with zero database load.
+              </li>
+              <li>
+                <strong className="text-[var(--text-main)]">Immediate study takeaway:</strong> The explanation cards clarify cache-aside logic, why TTL prevents stale data, and when LRU eviction clears space.
+              </li>
+            </ul>
+          </section>
+        </div>
 
         {/* 6. DEEP-DIVE SYSTEM DESIGN GUIDES GRID */}
         <section id="deep-dive-guides" className="space-y-5">
@@ -461,7 +467,7 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
                   <div
                     className={`${
                       isMobileOpen ? 'grid' : 'hidden'
-                    } md:grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 pt-1`}
+                    } md:grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 pt-1`}
                   >
                     {lessons.map((lesson) => (
                       <button
@@ -501,13 +507,13 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
             </p>
           </div>
 
-          <div className="space-y-2">
+          <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
             {DETAILED_FAQS.map((item, idx) => {
               const isOpen = openFaqIdx === idx
               return (
                 <div
                   key={item.q}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] overflow-hidden"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] overflow-hidden self-start"
                 >
                   <button
                     type="button"
@@ -535,60 +541,135 @@ export const BelowFoldContent: React.FC<BelowFoldContentProps> = ({
         </section>
       </div>
 
-      {/* 9. REFERENCE-STYLE COMPACT FOOTER */}
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-nav)] py-8">
-        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 space-y-6">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="max-w-md space-y-2">
-              <div className="flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-[var(--accent-light)]" />
-                <span className="font-display text-sm font-bold text-[var(--text-main)]">
+      {/* 9. FULL-WIDTH PREMIUM FOOTER WITH CREATOR & CODEGENIUS INNOVATIONS COPYRIGHT */}
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-nav)] pt-10 pb-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 items-start">
+            {/* Brand & Description */}
+            <div className="md:col-span-4 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#231F18] border border-[#63532B]">
+                  <Cpu className="h-3.5 w-3.5 text-[#F6E39C]" />
+                </div>
+                <span className="font-display text-base font-bold text-[var(--text-main)]">
                   System Design Visualized
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)] max-w-sm">
                 Free interactive system design visualization with 30 animated lessons across 6 core chapters in English & Tenglish, running 100% in your browser.
               </p>
+              <a
+                href="https://codegeniusinnovations.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#4EC0B6]/40 bg-[var(--signal-response-bg)] px-2.5 py-1 font-mono-code text-[11px] font-semibold text-[var(--signal-response)] hover:opacity-90 transition"
+              >
+                <span>CodeGenius Innovations</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
             </div>
 
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-[var(--text-secondary)]">
-              <button type="button" onClick={() => onOpenLessonInWorkbench('day-01')} className="hover:text-[var(--accent-light)] cursor-pointer">
-                Interactive Tool
-              </button>
-              <button type="button" onClick={() => onSwitchSection('playground')} className="hover:text-[var(--accent-light)] cursor-pointer">
-                Playground
-              </button>
-              <button type="button" onClick={() => onSwitchSection('exercises')} className="hover:text-[var(--accent-light)] cursor-pointer">
-                Exercises
-              </button>
-              <button type="button" onClick={() => onSwitchSection('reference')} className="hover:text-[var(--accent-light)] cursor-pointer">
-                Reference
-              </button>
-              <button type="button" onClick={() => onSwitchSection('guides')} className="hover:text-[var(--accent-light)] cursor-pointer">
-                Core Guides
-              </button>
-              <button type="button" onClick={() => onSwitchSection('pricing')} className="hover:text-[var(--accent-light)] cursor-pointer">
-                Pricing
-              </button>
-              <button type="button" onClick={() => onSwitchSection('about')} className="hover:text-[var(--accent-light)] cursor-pointer">
-                About
-              </button>
-              <button type="button" onClick={() => onSwitchSection('faq')} className="hover:text-[var(--accent-light)] cursor-pointer">
-                FAQ
-              </button>
+            {/* Workbench Column */}
+            <div className="md:col-span-2 space-y-2.5">
+              <div className="font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Workbench
+              </div>
+              <div className="flex flex-col items-start gap-2 text-xs text-[var(--text-secondary)]">
+                <button type="button" onClick={() => onOpenLessonInWorkbench('day-01')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  Interactive Tool
+                </button>
+                <button type="button" onClick={() => onSwitchSection('playground')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  Playground
+                </button>
+                <button type="button" onClick={() => onSwitchSection('exercises')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  Exercises
+                </button>
+                <button type="button" onClick={() => onSwitchSection('reference')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  Reference
+                </button>
+                <button type="button" onClick={() => onSwitchSection('flashcards')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  Flashcards
+                </button>
+              </div>
+            </div>
+
+            {/* Resources Column */}
+            <div className="md:col-span-2 space-y-2.5">
+              <div className="font-mono-code text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Resources
+              </div>
+              <div className="flex flex-col items-start gap-2 text-xs text-[var(--text-secondary)]">
+                <button type="button" onClick={() => onSwitchSection('guides')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  Core Guides
+                </button>
+                <button type="button" onClick={() => onSwitchSection('lessons')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  30 Lessons
+                </button>
+                <button type="button" onClick={() => onSwitchSection('pricing')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  Pricing
+                </button>
+                <button type="button" onClick={() => onSwitchSection('about')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  About
+                </button>
+                <button type="button" onClick={() => onSwitchSection('faq')} className="hover:text-[var(--accent-light)] transition cursor-pointer">
+                  FAQ
+                </button>
+              </div>
+            </div>
+
+            {/* Highlighted Creator & Organization Showcase Card */}
+            <div className="md:col-span-4 flex md:justify-end">
+              <div className="w-full max-w-sm rounded-2xl border border-[var(--accent-border)] bg-[var(--bg-card)] p-4 shadow-sm space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] font-display text-xs font-extrabold text-[#191817] shadow-xs">
+                    NG
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-light)]">
+                      Designed & Built By
+                    </div>
+                    <div className="font-display text-[15px] font-bold text-[var(--text-main)] truncate">
+                      Neeli Ganesh
+                    </div>
+                  </div>
+                </div>
+                <div className="border-t border-[var(--border-subtle)] pt-2.5 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-[var(--text-muted)]">Powered by</span>
+                  <a
+                    href="https://codegeniusinnovations.in/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[var(--accent-light)] hover:underline"
+                  >
+                    <span>codegeniusinnovations.in</span>
+                    <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="border-t border-[var(--border-subtle)] pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>© 2026 System Design Visualized</span>
+          {/* Bottom Legal & Copyright Strip */}
+          <div className="border-t border-[var(--border-subtle)] pt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span>
+                © 2026 All Rights Reserved ·{' '}
+                <a
+                  href="https://codegeniusinnovations.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[var(--text-main)] hover:text-[var(--accent-light)] underline decoration-[var(--accent-border)]"
+                >
+                  CodeGenius Innovations
+                </a>
+              </span>
               <span className="text-[var(--border-strong)]">·</span>
               <span>
-                Created by <strong className="font-semibold text-[var(--accent-light)]">Neeli Ganesh</strong>
+                Created by <strong className="font-display font-bold text-[var(--accent-light)]">Neeli Ganesh</strong>
               </span>
             </div>
-            <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="h-3 w-3 text-[var(--accent-light)]" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+              <Sparkles className="h-3.5 w-3.5 text-[var(--accent-light)]" />
               30 free lessons · No sign-up to learn · {language === 'tenglish' ? 'Tenglish + English' : 'English + Tenglish'}
             </span>
           </div>

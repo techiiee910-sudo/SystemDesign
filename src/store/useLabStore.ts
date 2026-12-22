@@ -9,6 +9,7 @@ export type ActiveSection =
   | 'lessons'
   | 'playground'
   | 'exercises'
+  | 'flashcards'
   | 'guides'
   | 'reference'
   | 'pricing'
@@ -115,6 +116,7 @@ interface LabStore {
   replayNonce: number
   searchOpen: boolean
   mobileLessonsOpen: boolean
+  highlightedRefId: string | null
   streakDays: number
   userName: string | null
   userEmail: string | null
@@ -124,6 +126,8 @@ interface LabStore {
   toggleTheme: () => void
   setLanguage: (lang: LanguageCode) => void
   setActiveSection: (section: ActiveSection) => void
+  openReferenceItem: (refId: string) => void
+  clearHighlightedRef: () => void
   selectLesson: (lessonId: string, stepIndex?: number) => void
   setStepIndex: (index: number, totalSteps: number, lessonId: string, stepId: string) => void
   setIsPlaying: (playing: boolean) => void
@@ -169,6 +173,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
   replayNonce: 0,
   searchOpen: false,
   mobileLessonsOpen: false,
+  highlightedRefId: null,
   streakDays: initialMeta.streakDays,
   userName: initialMeta.userName,
   userEmail: initialMeta.userEmail,
@@ -191,8 +196,14 @@ export const useLabStore = create<LabStore>((set, get) => ({
   },
 
   setActiveSection: (activeSection) => {
-    set({ activeSection })
+    set({ activeSection, highlightedRefId: activeSection === 'reference' ? get().highlightedRefId : null })
   },
+
+  openReferenceItem: (refId) => {
+    set({ activeSection: 'reference', highlightedRefId: refId })
+  },
+
+  clearHighlightedRef: () => set({ highlightedRefId: null }),
 
   selectLesson: (lessonId, stepIndex) => {
     const saved = get().progress[lessonId]
@@ -204,6 +215,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
       isPlaying: true,
       mobileLessonsOpen: false,
       activeSection: 'lab',
+      highlightedRefId: null,
     })
     persistMeta(extractMeta(get()))
   },

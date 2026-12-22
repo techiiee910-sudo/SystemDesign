@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { ArrowRight, Award, CheckCircle2, HelpCircle, XCircle } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowRight, Award, CheckCircle2, HelpCircle, Share2, Sparkles, XCircle } from 'lucide-react'
 import type { LanguageCode, QuizQuestion } from '../types/lesson'
 import { useLabStore } from '../store/useLabStore'
 
@@ -21,6 +22,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({
   const { recordQuizScore, progress } = useLabStore()
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [submitted, setSubmitted] = useState(false)
+  const [copiedBadge, setCopiedBadge] = useState(false)
 
   const savedScore = progress[lessonId]?.quizScore
   const allAnswered = questions.every((q) => typeof answers[q.id] === 'number')
@@ -134,6 +136,41 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({
           </button>
         ) : (
           <>
+            {score === questions.length && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#65B995]/55 bg-[var(--signal-success-bg)] px-3 py-2.5"
+              >
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 shrink-0 text-[var(--signal-success)]" />
+                  <div>
+                    <div className="font-display text-xs font-bold text-[var(--text-main)]">
+                      Perfect {score}/{questions.length}! Lesson Mastered
+                    </div>
+                    <div className="font-mono-code text-[10px] text-[var(--signal-success)]">
+                      Milestone unlocked & saved
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(
+                      `I just scored ${score}/${questions.length} on ${lessonId.toUpperCase()} in System Design Visualized!`
+                    )
+                    setCopiedBadge(true)
+                    setTimeout(() => setCopiedBadge(false), 1800)
+                  }}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#65B995]/45 bg-[var(--bg-card)] px-2 py-1 font-mono-code text-[10px] font-semibold text-[var(--signal-success)] cursor-pointer"
+                >
+                  <Share2 className="h-3 w-3" />
+                  <span>{copiedBadge ? 'Copied ✓' : 'Share'}</span>
+                </button>
+              </motion.div>
+            )}
+
             <div className="flex w-full items-center justify-between gap-3">
               <div className="font-mono-code text-[13px] font-bold text-[var(--text-main)]">
                 Score: {score} / {questions.length}{' '}

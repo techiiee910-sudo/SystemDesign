@@ -5,6 +5,7 @@ import { BelowFoldContent } from './components/BelowFoldContent'
 import { CourseSidebar } from './components/CourseSidebar'
 import { ExercisesSection } from './components/ExercisesSection'
 import { ExplanationPanel } from './components/ExplanationPanel'
+import { FlashcardsSection } from './components/FlashcardsSection'
 import {
   AboutSection,
   CoreGuidesSection,
@@ -246,6 +247,12 @@ export const App: React.FC = () => {
       {activeSection === 'reference' && (
         <main className="flex-1">
           <ReferenceLibrary />
+        </main>
+      )}
+
+      {activeSection === 'flashcards' && (
+        <main className="flex-1">
+          <FlashcardsSection />
         </main>
       )}
 

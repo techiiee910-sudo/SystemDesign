@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Warm Cream Engineering Lab — Light Mode */
+  /* Warm Buttercream & Cream Lab — Light Mode (WCAG AA+ Verified) */
   --bg-main: #FAF6F0;
   --bg-nav: #F3ECE3;
   --bg-panel: #F6F1EA;
@@ -12,35 +12,35 @@
   --bg-elevated: #ECE4D9;
   --bg-stage: #F4EDE3;
 
-  --accent-primary: #C99D28;
-  --accent-primary-hover: #AE871D;
-  --accent-light: #B58918;
-  --accent-secondary: #B58918;
-  --accent-soft: rgba(201, 157, 40, 0.14);
-  --accent-border: rgba(201, 157, 40, 0.42);
+  --accent-primary: #E5BE4B;
+  --accent-primary-hover: #D4AC38;
+  --accent-light: #856108;
+  --accent-secondary: #856108;
+  --accent-soft: rgba(229, 190, 75, 0.22);
+  --accent-border: rgba(133, 97, 8, 0.38);
 
   --text-main: #211D1B;
-  --text-secondary: #625A53;
-  --text-muted: #847B73;
+  --text-secondary: #5C544D;
+  --text-muted: #6B635B;
 
   --border-subtle: #DFD5C8;
   --border-strong: #CBBFB0;
   --grid-stroke: rgba(33, 29, 27, 0.06);
 
-  --signal-request: #E7C86E;
-  --signal-request-bg: rgba(231, 200, 110, 0.12);
-  --signal-response: #2B8F88;
-  --signal-response-bg: rgba(43, 143, 136, 0.12);
-  --signal-success: #2F8E69;
-  --signal-success-bg: rgba(47, 142, 105, 0.12);
-  --signal-error: #C94D47;
-  --signal-error-bg: rgba(201, 77, 71, 0.12);
-  --signal-async: #7A5CC7;
-  --signal-async-bg: rgba(122, 92, 199, 0.12);
+  --signal-request: #856108;
+  --signal-request-bg: rgba(229, 190, 75, 0.2);
+  --signal-response: #1A6E68;
+  --signal-response-bg: rgba(26, 110, 104, 0.12);
+  --signal-success: #1E6B4D;
+  --signal-success-bg: rgba(30, 107, 77, 0.12);
+  --signal-error: #B03832;
+  --signal-error-bg: rgba(176, 56, 50, 0.12);
+  --signal-async: #6949B8;
+  --signal-async-bg: rgba(105, 73, 184, 0.12);
 }
 
 .dark {
-  /* Reference Engineering Laboratory — Dark Palette */
+  /* Warm Buttercream & Espresso Lab — Dark Mode (WCAG AA/AAA Verified) */
   --bg-main: #191817;
   --bg-nav: #1C1A19;
   --bg-panel: #211F1D;
@@ -58,7 +58,7 @@
 
   --text-main: #F5F0EA;
   --text-secondary: #AAA39B;
-  --text-muted: #78716A;
+  --text-muted: #968F87;
 
   --border-subtle: #39342F;
   --border-strong: #4F4740;
@@ -100,12 +100,12 @@ h1, h2, h3, h4, .font-display {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Subtle isometric diamond blueprint grid matching reference stage */
+/* Subtle isometric diamond blueprint grid (consistent crisp dark lab canvas in both Light & Dark themes) */
 .iso-grid-bg {
-  background-color: var(--bg-stage);
+  background-color: #171514;
   background-image:
-    linear-gradient(26.565deg, var(--grid-stroke) 1px, transparent 1px),
-    linear-gradient(-26.565deg, var(--grid-stroke) 1px, transparent 1px);
+    linear-gradient(26.565deg, rgba(245, 240, 234, 0.048) 1px, transparent 1px),
+    linear-gradient(-26.565deg, rgba(245, 240, 234, 0.048) 1px, transparent 1px);
   background-size: 56px 28px;
 }
 

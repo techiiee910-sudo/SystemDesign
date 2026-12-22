@@ -4,9 +4,13 @@ import { REFERENCE_LIBRARY } from '../data/reference'
 import { useLabStore } from '../store/useLabStore'
 
 export const ReferenceLibrary: React.FC = () => {
-  const { language, selectLesson } = useLabStore()
+  const { language, selectLesson, highlightedRefId, clearHighlightedRef } = useLabStore()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
+
+  const highlightedItem = highlightedRefId
+    ? REFERENCE_LIBRARY.find((r) => r.id === highlightedRefId)
+    : undefined
 
   const categories = useMemo(
     () => ['All', ...Array.from(new Set(REFERENCE_LIBRARY.map((r) => r.category)))],
@@ -53,13 +57,35 @@ export const ReferenceLibrary: React.FC = () => {
         </div>
       </div>
 
+      {/* Highlighted Jump-From-Diagram Banner */}
+      {highlightedItem && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-soft)] px-4 py-3 text-xs">
+          <div>
+            <span className="font-mono-code font-bold text-[var(--accent-light)]">
+              SELECTED COMPONENT:{' '}
+            </span>
+            <span className="font-semibold text-[var(--text-main)]">{highlightedItem.name}</span>
+          </div>
+          <button
+            type="button"
+            onClick={clearHighlightedRef}
+            className="font-mono-code text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-main)] cursor-pointer"
+          >
+            Show All ✕
+          </button>
+        </div>
+      )}
+
       {/* Category Filter Pills */}
       <div className="flex flex-wrap gap-2">
         {categories.map((cat) => (
           <button
             key={cat}
             type="button"
-            onClick={() => setCategory(cat)}
+            onClick={() => {
+              clearHighlightedRef()
+              setCategory(cat)
+            }}
             className={`rounded-lg px-3 py-1.5 font-mono-code text-xs font-semibold transition cursor-pointer ${
               category === cat
                 ? 'bg-[var(--accent-primary)] text-[#191817]'
@@ -73,10 +99,14 @@ export const ReferenceLibrary: React.FC = () => {
 
       {/* Cards Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((item) => (
+        {(highlightedItem && !query ? [highlightedItem, ...filtered.filter((i) => i.id !== highlightedItem.id)] : filtered).map((item) => (
           <article
             key={item.id}
-            className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 space-y-4"
+            className={`flex flex-col justify-between rounded-2xl border bg-[var(--bg-card)] p-5 space-y-4 transition ${
+              item.id === highlightedRefId
+                ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
+                : 'border-[var(--border-subtle)]'
+            }`}
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">

@@ -49,7 +49,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
           <h3 className="font-display text-sm font-bold text-[var(--text-main)] group-hover:text-[var(--accent-secondary)] transition">
             {lesson.topic}
           </h3>
-          <p className="mt-0.5 font-mono-code text-[11px] text-[var(--accent-primary)]">
+          <p className="mt-0.5 font-mono-code text-[11px] text-[var(--accent-light)]">
             Example: {lesson.example}
           </p>
         </div>

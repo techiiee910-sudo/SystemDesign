@@ -2,14 +2,20 @@ import React, { useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   AlertTriangle,
+  CheckCircle2,
+  Flame,
+  Gauge,
   Link2,
   Play,
   Plus,
   RotateCcw,
   Sparkles,
   Trash2,
+  Wrench,
   Zap,
 } from 'lucide-react'
+import { BROKEN_PLAYGROUND_CHALLENGES } from '../data/studyExtras'
+import { useLabStore } from '../store/useLabStore'
 import type { NodeType } from '../types/lesson'
 import { IsometricNode } from './IsometricNode'
 
@@ -96,6 +102,7 @@ const PRESETS: Record<
 }
 
 export const PlaygroundCanvas: React.FC = () => {
+  const language = useLabStore((s) => s.language)
   const [nodes, setNodes] = useState<PlaygroundNode[]>(PRESETS.starter.nodes)
   const [edges, setEdges] = useState<PlaygroundEdge[]>(PRESETS.starter.edges)
   const [connectMode, setConnectMode] = useState(false)
@@ -104,6 +111,8 @@ export const PlaygroundCanvas: React.FC = () => {
   const [failedNodeId, setFailedNodeId] = useState<string | null>(null)
   const [simRunning, setSimRunning] = useState(true)
   const [simTick, setSimTick] = useState(0)
+  const [trafficRps, setTrafficRps] = useState(2500)
+  const [activeChallengeId, setActiveChallengeId] = useState<string | null>(null)
 
   const svgRef = useRef<SVGSVGElement>(null)
   const draggingIdRef = useRef<string | null>(null)
@@ -113,11 +122,32 @@ export const PlaygroundCanvas: React.FC = () => {
     [nodes]
   )
 
+  const activeChallenge = useMemo(
+    () => BROKEN_PLAYGROUND_CHALLENGES.find((c) => c.id === activeChallengeId) ?? null,
+    [activeChallengeId]
+  )
+
   const loadPreset = (key: string) => {
     const p = PRESETS[key]
     if (!p) return
+    setActiveChallengeId(null)
+    setTrafficRps(key === 'starter' ? 2500 : 18000)
     setNodes(p.nodes)
     setEdges(p.edges)
+    setSelectedNodeId(null)
+    setPendingSource(null)
+    setFailedNodeId(null)
+    setSimRunning(true)
+    setSimTick((t) => t + 1)
+  }
+
+  const loadChallenge = (challengeId: string) => {
+    const ch = BROKEN_PLAYGROUND_CHALLENGES.find((c) => c.id === challengeId)
+    if (!ch) return
+    setActiveChallengeId(ch.id)
+    setTrafficRps(ch.rps)
+    setNodes(ch.nodes)
+    setEdges(ch.edges)
     setSelectedNodeId(null)
     setPendingSource(null)
     setFailedNodeId(null)
@@ -137,6 +167,17 @@ export const PlaygroundCanvas: React.FC = () => {
       y: 125 + row * 120,
     }
     setNodes((prev) => [...prev, newNode])
+    // Helpful auto-link to a hub node if no edges exist for this node yet so mobile users see live flow fast
+    const hub =
+      nodes.find((n) => n.type === 'server') ??
+      nodes.find((n) => n.type === 'gateway') ??
+      nodes[0]
+    if (hub) {
+      setEdges((prev) => [
+        ...prev,
+        { id: `e-${Date.now()}-${Math.random().toString(36).slice(2, 4)}`, from: hub.id, to: newNode.id },
+      ])
+    }
     setSelectedNodeId(newNode.id)
   }
 
@@ -205,41 +246,91 @@ export const PlaygroundCanvas: React.FC = () => {
   }
 
   const traceSummary = useMemo(() => {
-    const hasCache = nodes.some((n) => n.type === 'cache' && n.id !== failedNodeId)
-    const hasLB = nodes.some((n) => n.type === 'loadbalancer' && n.id !== failedNodeId)
-    const hasQueue = nodes.some((n) => n.type === 'queue' && n.id !== failedNodeId)
-    const hasCDN = nodes.some((n) => n.type === 'cdn' && n.id !== failedNodeId)
-    const latency = failedNodeId
-      ? 480
-      : Math.max(8, 140 - (hasCache ? 75 : 0) - (hasCDN ? 35 : 0) - (hasLB ? 10 : 0))
-    const steps: string[] = []
-    if (nodes.some((n) => n.type === 'client' || n.type === 'phone'))
-      steps.push('1. Client dispatches HTTPS request')
-    if (hasCDN) steps.push('2. CDN checks edge static cache')
-    if (nodes.some((n) => n.type === 'gateway') || hasLB)
-      steps.push('3. Gateway / LB routes request to healthy node')
-    if (nodes.some((n) => n.type === 'server')) steps.push('4. Server executes business logic')
-    if (hasCache) steps.push('5. Redis Cache returns hot data in ~1ms')
-    if (nodes.some((n) => n.type === 'database')) steps.push('6. Database stores/queries durable state')
-    if (hasQueue) steps.push('7. Message Queue offloads background tasks asynchronously')
-    if (failedNodeId && nodeMap[failedNodeId]) {
-      steps.push(`⚠ Fault injected on ${nodeMap[failedNodeId].label}!`)
+    const connectedIds = new Set(edges.flatMap((e) => [e.from, e.to]))
+    const isWired = (n: PlaygroundNode) =>
+      n.id !== failedNodeId && (edges.length === 0 || connectedIds.has(n.id))
+
+    const hasCache = nodes.some((n) => n.type === 'cache' && isWired(n))
+    const hasLB = nodes.some((n) => n.type === 'loadbalancer' && isWired(n))
+    const hasQueue = nodes.some((n) => n.type === 'queue' && isWired(n))
+    const hasCDN = nodes.some((n) => n.type === 'cdn' && isWired(n))
+    const serverCount = nodes.filter((n) => n.type === 'server' && n.id !== failedNodeId).length
+
+    const effectiveComputeCap = (serverCount || 1) * (hasLB ? 35000 : 12000)
+    const effectiveDbRps = trafficRps * (hasCache ? 0.15 : 1) * (hasCDN ? 0.45 : 1) * (hasQueue ? 0.55 : 1)
+
+    const overloadedIds = new Set<string>()
+    if (trafficRps > effectiveComputeCap) {
+      nodes.filter((n) => n.type === 'server').forEach((n) => overloadedIds.add(n.id))
     }
-    return { latency, steps }
-  }, [nodes, failedNodeId, nodeMap])
+    if (effectiveDbRps > 9500) {
+      nodes.filter((n) => n.type === 'database').forEach((n) => overloadedIds.add(n.id))
+    }
+
+    const baseLatency =
+      85 -
+      (hasCache ? 48 : 0) -
+      (hasCDN ? 22 : 0) -
+      (hasLB ? 10 : 0) -
+      (hasQueue ? 12 : 0)
+
+    const loadPenalty =
+      overloadedIds.size > 0
+        ? Math.min(620, Math.round((trafficRps / 1000) * 9))
+        : Math.round((trafficRps / 100000) * 14)
+
+    const latency = failedNodeId ? 540 : Math.max(6, baseLatency + loadPenalty)
+    const dbLoadPct = Math.min(100, Math.round((effectiveDbRps / 9500) * 100))
+
+    const steps: string[] = []
+    if (nodes.some((n) => n.type === 'client' || n.type === 'phone' || n.type === 'tv'))
+      steps.push(`1. ${trafficRps.toLocaleString()} req/sec enter from user devices`)
+    if (hasCDN) steps.push('2. CDN Edge absorbs ~55% media/static reads')
+    if (nodes.some((n) => n.type === 'gateway') || hasLB)
+      steps.push('3. Gateway / Load Balancer spreads traffic cleanly')
+    if (nodes.some((n) => n.type === 'server')) steps.push('4. App Servers execute core business logic')
+    if (hasCache) steps.push('5. Redis Cache shields DB (~85% hits in 1ms)')
+    if (nodes.some((n) => n.type === 'database'))
+      steps.push(`6. Database handles ${Math.round(effectiveDbRps).toLocaleString()} req/s (${dbLoadPct}% load)`)
+    if (hasQueue) steps.push('7. Message Queue smooths heavy background bursts')
+    if (overloadedIds.size > 0) {
+      steps.push('⚠ High-RPS Bottleneck! Add Redis Cache, LB, CDN, or Queue.')
+    }
+    if (failedNodeId && nodeMap[failedNodeId]) {
+      steps.push(`✕ Fault injected on ${nodeMap[failedNodeId].label}!`)
+    }
+
+    const challengeSolved =
+      !!activeChallenge &&
+      !failedNodeId &&
+      overloadedIds.size === 0 &&
+      latency <= activeChallenge.targetLatencyMs &&
+      activeChallenge.requiredTypes.every((rt) =>
+        nodes.some((n) => n.type === rt && isWired(n))
+      )
+
+    return {
+      latency,
+      steps,
+      overloadedIds,
+      dbLoadPct,
+      challengeSolved,
+      packetDuration: Math.max(0.55, 1.5 - (trafficRps / 100000) * 0.9),
+    }
+  }, [nodes, edges, failedNodeId, nodeMap, trafficRps, activeChallenge])
 
   return (
     <section className="mx-auto max-w-[1440px] px-3 py-5 sm:px-6 sm:py-8 space-y-4 sm:space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
         <div>
-          <div className="font-mono-code text-xs font-semibold uppercase tracking-wider text-[var(--accent-secondary)]">
-            SANDBOX ARCHITECTURE LAB
+          <div className="font-mono-code text-xs font-semibold uppercase tracking-wider text-[var(--accent-light)]">
+            SANDBOX + TRAFFIC SIMULATOR
           </div>
           <h2 className="font-display text-xl font-bold text-[var(--text-main)] sm:text-3xl">
             Interactive Architecture Playground
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
-            Load a template or add components, drag nodes anywhere, connect links, and test live request flows or faults.
+            Slide traffic from 100 to 100K RPS, fix broken production outages, or wire your own custom stack.
           </p>
         </div>
 
@@ -249,7 +340,11 @@ export const PlaygroundCanvas: React.FC = () => {
               key={key}
               type="button"
               onClick={() => loadPreset(key)}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)] transition cursor-pointer"
+              className={`rounded-xl border px-3 py-2 text-xs font-medium transition cursor-pointer ${
+                !activeChallengeId
+                  ? 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]'
+              }`}
             >
               {p.label}
             </button>
@@ -321,6 +416,115 @@ export const PlaygroundCanvas: React.FC = () => {
         </div>
       </div>
 
+      {/* TRAFFIC RPS SLIDER + FIX BROKEN SYSTEM CHALLENGES STRIP */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5 sm:p-4">
+        {/* Traffic & Scale Slider */}
+        <div className="lg:col-span-5 flex flex-col justify-center gap-2 border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] pb-3 lg:pb-0 lg:pr-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] font-bold uppercase text-[var(--accent-light)]">
+              <Gauge className="h-3.5 w-3.5" />
+              Traffic Load Simulator
+            </span>
+            <span
+              className={`rounded-md px-2 py-0.5 font-mono-code text-xs font-bold ${
+                traceSummary.overloadedIds.size > 0
+                  ? 'bg-[var(--signal-error-bg)] text-[var(--signal-error)]'
+                  : 'bg-[var(--signal-success-bg)] text-[var(--signal-success)]'
+              }`}
+            >
+              {trafficRps.toLocaleString()} RPS · DB {traceSummary.dbLoadPct}%
+            </span>
+          </div>
+          <input
+            type="range"
+            min={100}
+            max={100000}
+            step={500}
+            value={trafficRps}
+            onChange={(e) => setTrafficRps(Number(e.target.value))}
+            className="w-full accent-[var(--accent-primary)] cursor-pointer"
+            aria-label="Simulate Requests Per Second"
+          />
+          <div className="flex justify-between font-mono-code text-[10px] text-[var(--text-muted)]">
+            <span>100 RPS (Startup)</span>
+            <span>25K RPS (Spike)</span>
+            <span>100K RPS (Viral Scale)</span>
+          </div>
+        </div>
+
+        {/* Broken System Missions */}
+        <div className="lg:col-span-7 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] font-bold uppercase text-[var(--signal-error)]">
+              <Wrench className="h-3.5 w-3.5" />
+              Fix the Broken System (Missions)
+            </span>
+            {activeChallenge && (
+              <button
+                type="button"
+                onClick={() => setActiveChallengeId(null)}
+                className="font-mono-code text-[10px] text-[var(--text-muted)] hover:text-[var(--text-main)] cursor-pointer"
+              >
+                Exit Mission ✕
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {BROKEN_PLAYGROUND_CHALLENGES.map((ch) => {
+              const isSelected = activeChallengeId === ch.id
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => loadChallenge(ch.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    isSelected
+                      ? 'border-[var(--signal-error)] bg-[var(--signal-error-bg)] text-[var(--text-main)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-main)]'
+                  }`}
+                >
+                  <Flame className="h-3.5 w-3.5 text-[var(--signal-error)]" />
+                  <span>{ch.title}</span>
+                  <span className="font-mono-code text-[10px] text-[var(--text-muted)]">
+                    {(ch.rps / 1000).toFixed(0)}K
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          {activeChallenge && (
+            <div
+              className={`rounded-xl border px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 ${
+                traceSummary.challengeSolved
+                  ? 'border-[#65B995]/55 bg-[var(--signal-success-bg)] text-[var(--text-main)]'
+                  : 'border-[#E16C66]/45 bg-[var(--signal-error-bg)]/60 text-[var(--text-main)]'
+              }`}
+            >
+              <div className="space-y-0.5 flex-1 min-w-[200px]">
+                <div className="flex items-center gap-1.5 font-bold">
+                  {traceSummary.challengeSolved ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4 text-[var(--signal-success)]" />
+                      <span>Mission Solved! Latency dropped to ~{traceSummary.latency}ms 🎉</span>
+                    </>
+                  ) : (
+                    <>
+                      <AlertTriangle className="h-3.5 w-3.5 text-[var(--signal-error)]" />
+                      <span>{activeChallenge.scenario[language]}</span>
+                    </>
+                  )}
+                </div>
+                {!traceSummary.challengeSolved && (
+                  <div className="text-[11px] text-[var(--text-secondary)]">
+                    Hint: {activeChallenge.hint[language]} (Target: &lt;{activeChallenge.targetLatencyMs}ms)
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Component Palette */}
         <div className="lg:col-span-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 space-y-3">
@@ -373,7 +577,11 @@ export const PlaygroundCanvas: React.FC = () => {
                 const a = nodeMap[edge.from]
                 const b = nodeMap[edge.to]
                 if (!a || !b) return null
-                const isFaultEdge = a.id === failedNodeId || b.id === failedNodeId
+                const isFaultEdge =
+                  a.id === failedNodeId ||
+                  b.id === failedNodeId ||
+                  traceSummary.overloadedIds.has(a.id) ||
+                  traceSummary.overloadedIds.has(b.id)
                 return (
                   <g key={edge.id}>
                     <line
@@ -393,7 +601,7 @@ export const PlaygroundCanvas: React.FC = () => {
                           fill={isFaultEdge ? '#E16C66' : '#F6E39C'}
                           initial={{ cx: a.x, cy: a.y, opacity: 0.95 }}
                           animate={{ cx: [a.x, b.x], cy: [a.y, b.y], opacity: [0.2, 1, 0.2] }}
-                          transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut' }}
+                          transition={{ repeat: Infinity, duration: traceSummary.packetDuration, ease: 'easeInOut' }}
                         />
                         {!isFaultEdge && (
                           <motion.circle
@@ -402,7 +610,12 @@ export const PlaygroundCanvas: React.FC = () => {
                             fill="#4EC0B6"
                             initial={{ cx: b.x, cy: b.y, opacity: 0.9 }}
                             animate={{ cx: [b.x, a.x], cy: [b.y, a.y], opacity: [0.2, 1, 0.2] }}
-                            transition={{ repeat: Infinity, duration: 1.4, delay: 0.7, ease: 'easeInOut' }}
+                            transition={{
+                              repeat: Infinity,
+                              duration: traceSummary.packetDuration,
+                              delay: traceSummary.packetDuration * 0.5,
+                              ease: 'easeInOut',
+                            }}
                           />
                         )}
                       </>
@@ -414,6 +627,7 @@ export const PlaygroundCanvas: React.FC = () => {
               {nodes.map((node) => {
                 const isActive =
                   pendingSource === node.id || selectedNodeId === node.id
+                const isOverloaded = traceSummary.overloadedIds.has(node.id)
                 return (
                   <g
                     key={node.id}
@@ -428,7 +642,7 @@ export const PlaygroundCanvas: React.FC = () => {
                       x={node.x}
                       y={node.y}
                       state={
-                        node.id === failedNodeId
+                        node.id === failedNodeId || isOverloaded
                           ? 'error'
                           : pendingSource === node.id
                           ? 'processing'
@@ -439,6 +653,8 @@ export const PlaygroundCanvas: React.FC = () => {
                       badge={
                         node.id === failedNodeId
                           ? { text: 'DOWN ✕', tone: 'error' }
+                          : isOverloaded
+                          ? { text: 'OVERLOAD ⚠', tone: 'error' }
                           : undefined
                       }
                       isSelected={isActive}

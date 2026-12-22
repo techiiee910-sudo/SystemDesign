@@ -1,14 +1,33 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, Box, Layers, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react'
+import {
+  ArrowUpRight,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  HelpCircle,
+  Layers,
+  Pause,
+  Play,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  XCircle,
+} from 'lucide-react'
+import {
+  NODE_ROLE_GUIDE,
+  getPredictChallenge,
+  getWaterfallHops,
+} from '../data/studyExtras'
+import { useLabStore } from '../store/useLabStore'
 import type {
   LanguageCode,
   LessonData,
   LessonStep,
 } from '../types/lesson'
+import { SIGNAL_META } from '../utils/signals'
 import { IsometricNode } from './IsometricNode'
 import { StageHudOverlays, StageSvgZones } from './StageVisualOverlays'
-import { ThreeStage } from './ThreeStage'
 import { DataPacket } from './visualization/DataPacket'
 import { NetworkConnection } from './visualization/NetworkConnection'
 
@@ -40,14 +59,32 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
   onSpeedChange,
 }) => {
   const prefersReduced = useReducedMotion() ?? false
+  const openReferenceItem = useLabStore((s) => s.openReferenceItem)
   const [toggleOn, setToggleOn] = useState<boolean>(
     step.interactiveToggle?.defaultToggled ?? true
   )
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
-  const [renderMode, setRenderMode] = useState<'isometric' | 'webgl'>('isometric')
+  const [predictPicked, setPredictPicked] = useState<number | null>(null)
+  const [predictDismissed, setPredictDismissed] = useState<boolean>(false)
+
+  useEffect(() => {
+    setSelectedNodeId(null)
+    setPredictPicked(null)
+    setPredictDismissed(false)
+    setToggleOn(step.interactiveToggle?.defaultToggled ?? true)
+  }, [lesson.id, step.id, step.interactiveToggle?.defaultToggled])
 
   const activeSnapshot =
     step.interactiveToggle && !toggleOn ? step.interactiveToggle.toggledState : step
+
+  const waterfall = useMemo(
+    () => getWaterfallHops(lesson, step, activeSnapshot),
+    [lesson, step, activeSnapshot]
+  )
+  const predictChallenge = useMemo(
+    () => getPredictChallenge(lesson, step),
+    [lesson, step]
+  )
 
   const nodeMap = useMemo(
     () => Object.fromEntries(lesson.nodes.map((n) => [n.id, n])),
@@ -59,13 +96,13 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
     [lesson.connections]
   )
 
-  // Dynamic camera viewBox auto-fits & zooms onto visible nodes so 2-3 node steps look large and centered!
+  // Dynamic camera viewBox snugly fits visible nodes so the architecture fills the stage
   const dynamicViewBox = useMemo(() => {
     const visibleNodes = lesson.nodes.filter(
       (n) => (activeSnapshot.nodeStates?.[n.id] ?? 'idle') !== 'hidden'
     )
-    if (visibleNodes.length === 0 || visibleNodes.length >= lesson.nodes.length - 1) {
-      return '20 10 860 475'
+    if (visibleNodes.length === 0) {
+      return '20 20 860 440'
     }
     let minX = Infinity
     let maxX = -Infinity
@@ -77,50 +114,49 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
       if (n.y < minY) minY = n.y
       if (n.y > maxY) maxY = n.y
     }
-    // Pad generously around nodes (labels + badges + top HUD breathing room)
-    const padX = 145
-    const padTop = 140
-    const padBottom = 145
+    const isFullScene = visibleNodes.length >= lesson.nodes.length - 1
+    const padX = isFullScene ? 105 : 130
+    const padTop = isFullScene ? 86 : 115
+    const padBottom = isFullScene ? 92 : 120
     let w = maxX - minX + padX * 2
     let h = maxY - minY + padTop + padBottom
-    // Maintain ~16:9 aspect ratio with minimum zoom cap so single nodes aren't too stretched
-    const minW = 540
-    const minH = 315
+    const minW = 510
+    const minH = 290
     w = Math.max(w, minW)
     h = Math.max(h, minH)
-    if (w / h > 1.85) {
-      h = w / 1.85
+    if (w / h > 1.95) {
+      h = w / 1.95
     } else if (w / h < 1.55) {
       w = h * 1.65
     }
     const cx = (minX + maxX) / 2
     const cy = (minY + maxY) / 2
     const vx = Math.round(cx - w / 2)
-    const vy = Math.round(cy - h / 2 - 6)
+    const vy = Math.round(cy - h / 2 - 4)
     return `${vx} ${vy} ${Math.round(w)} ${Math.round(h)}`
   }, [lesson.nodes, activeSnapshot.nodeStates])
 
   return (
     <div className="flex flex-1 flex-col min-h-0">
-      {/* Center Top Heading + Breadcrumb Chips */}
-      <div className="flex items-start justify-between gap-3 px-3 pt-2 pb-1.5 sm:px-4 sm:pt-3 sm:pb-2">
+      {/* Compact Center Top Heading + Single-Line Breadcrumb Chips */}
+      <div className="flex items-center justify-between gap-3 px-3 pt-1.5 pb-1 sm:px-4 sm:pt-2 sm:pb-1.5">
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-[18px] font-bold tracking-tight text-[var(--text-main)] sm:text-2xl lg:text-[26px] leading-tight">
+          <h2 className="font-display text-[17px] font-bold tracking-tight text-[var(--text-main)] sm:text-xl leading-tight truncate">
             {lesson.topic}
           </h2>
-          <p className="mt-0.5 text-xs sm:text-[13.5px] text-[var(--text-secondary)] leading-snug max-w-2xl">
+          <p className="mt-0.5 text-[11.5px] sm:text-xs text-[var(--text-secondary)] leading-snug truncate">
             {lesson.description[language]}
           </p>
         </div>
 
-        {/* Top-right Breadcrumb Pills: Tutorials -> Chapter (sm+) */}
-        <div className="hidden sm:flex flex-col items-end gap-1 shrink-0">
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-main)]">
-            <BookOpen className="h-3.5 w-3.5 text-[var(--accent-light)]" />
+        {/* Compact Single-Row Breadcrumb Pills (md+) */}
+        <div className="hidden md:inline-flex items-center gap-1.5 shrink-0">
+          <div className="inline-flex items-center gap-1 rounded-md border border-[#4EC0B6]/35 bg-[var(--signal-response-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--signal-response)]">
+            <BookOpen className="h-3 w-3" />
             <span>Tutorials</span>
           </div>
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--accent-light)] dark:bg-[#292315]">
-            <Layers className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+            <Layers className="h-3 w-3 text-[var(--accent-light)]" />
             <span>{chapterTitle}</span>
           </div>
         </div>
@@ -128,16 +164,16 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
 
       {/* Optional Interactive Experiment Toggle */}
       {step.interactiveToggle && (
-        <div className="mx-3 sm:mx-4 mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3 py-1.5">
-          <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-            <span>Interactive Experiment:</span>
+        <div className="mx-3 sm:mx-4 mb-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1">
+          <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+            <SlidersHorizontal className="h-3 w-3 text-[var(--accent-primary)]" />
+            <span>Experiment:</span>
           </div>
           <div className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] p-0.5">
             <button
               type="button"
               onClick={() => setToggleOn(false)}
-              className={`rounded px-2.5 py-0.5 text-[11px] font-medium transition cursor-pointer ${
+              className={`rounded px-2 py-0.5 text-[10.5px] font-medium transition cursor-pointer ${
                 !toggleOn
                   ? 'bg-[var(--signal-error-bg)] text-[var(--signal-error)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
@@ -148,7 +184,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
             <button
               type="button"
               onClick={() => setToggleOn(true)}
-              className={`rounded px-2.5 py-0.5 text-[11px] font-medium transition cursor-pointer ${
+              className={`rounded px-2 py-0.5 text-[10.5px] font-medium transition cursor-pointer ${
                 toggleOn
                   ? 'bg-[var(--accent-soft)] text-[var(--accent-light)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
@@ -160,65 +196,76 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         </div>
       )}
 
-      {/* Isometric SVG (Default) / Optional Orbit 3D Stage — Dedicated Non-Overlapping Frame */}
-      <div className="mx-2.5 sm:mx-3 mb-2 flex flex-1 flex-col min-h-[275px] sm:min-h-[340px] rounded-xl border border-[var(--border-subtle)]/80 iso-grid-bg overflow-hidden">
-        {/* Top Stage Control Bar (Never overlaps canvas nodes) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)]/70 bg-[#191817]/85 px-2.5 py-2 sm:px-3">
-          <div className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[#191817] p-0.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setRenderMode('isometric')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2 sm:px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                renderMode === 'isometric'
-                  ? 'bg-[var(--accent-primary)] text-[#191817]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+      {/* Maximized Isometric Architecture Stage */}
+      <div className="mx-2 sm:mx-3 mb-1.5 sm:mb-2 flex flex-1 flex-col min-h-[300px] sm:min-h-[395px] rounded-xl border border-[#39342F] iso-grid-bg overflow-hidden shadow-md">
+        {/* Ultra-Slim Single-Row Status Strip */}
+        <div className="flex items-center justify-between gap-2 border-b border-[#39342F] bg-[#191817]/90 px-2.5 py-1 sm:px-3">
+          <div className="inline-flex items-center gap-1.5 text-[10.5px] font-mono-code text-[#AAA39B]">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isPlaying ? 'bg-[#65B995] animate-pulse' : 'bg-[#968F87]'
               }`}
-            >
-              <Layers className="h-3 w-3" />
-              <span>Isometric SVG</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setRenderMode('webgl')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2 sm:px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                renderMode === 'webgl'
-                  ? 'bg-[var(--accent-primary)] text-[#191817]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-              }`}
-            >
-              <Box className="h-3 w-3" />
-              <span>3D Orbit</span>
-            </button>
+            />
+            <span className="font-semibold text-[#D7CFC7]">{lesson.dayLabel}</span>
+            <span className="hidden sm:inline text-[#78716A]">·</span>
+            <span className="hidden sm:inline">Tap any node to inspect</span>
           </div>
 
           <StageHudOverlays lessonId={lesson.id} phase={step.phase} />
         </div>
 
-        {/* Dedicated Unobstructed Canvas Area */}
-        <div
-          className={`relative flex-1 ${
-            renderMode === 'webgl'
-              ? 'min-h-[300px] sm:min-h-[340px]'
-              : 'min-h-[225px] sm:min-h-[290px]'
-          }`}
-        >
-          {renderMode === 'webgl' ? (
-            <ThreeStage
-              lesson={lesson}
-              snapshot={activeSnapshot}
-              isPlaying={isPlaying}
-              playbackSpeed={playbackSpeed}
-              replayNonce={replayNonce}
-            />
-          ) : (
-            <svg
-              key={`${lesson.id}-${step.id}-${replayNonce}-${toggleOn}`}
-              viewBox={dynamicViewBox}
-              preserveAspectRatio="xMidYMid meet"
-              className="h-full w-full select-none"
-              role="img"
-              aria-label={`${lesson.topic} - ${step.title[language]}`}
+        {/* Live Latency Waterfall Strip (Synced with Step & Cache/Failure State) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2D2824] bg-[#141211]/95 px-2.5 py-1 sm:px-3 text-[10px] font-mono-code">
+          <div className="flex flex-1 items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar">
+            <span className="inline-flex items-center gap-1 shrink-0 text-[#AAA39B]">
+              <Clock className="h-2.5 w-2.5 text-[#4EC0B6]" />
+              <span>Trace:</span>
+            </span>
+            {waterfall.hops.map((hop, idx) => {
+              const color = SIGNAL_META[hop.tone].hex
+              return (
+                <React.Fragment key={`${hop.label}-${idx}`}>
+                  {idx > 0 && <span className="text-[#6F6861]">→</span>}
+                  <span
+                    className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 bg-[#1E1C1A] border"
+                    style={{ borderColor: `${color}45` }}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
+                    <span className="text-[#D7CFC7]">{hop.label}</span>
+                    <span className="font-bold" style={{ color }}>
+                      {hop.ms}ms
+                    </span>
+                  </span>
+                </React.Fragment>
+              )
+            })}
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="hidden md:inline text-[#8E877E]">{waterfall.note}</span>
+            <span
+              className={`rounded px-1.5 py-0.5 font-bold ${
+                waterfall.totalMs >= 500
+                  ? 'bg-[#E16C66]/20 text-[#F4ACA8]'
+                  : waterfall.totalMs <= 20
+                  ? 'bg-[#65B995]/20 text-[#8CE0BD]'
+                  : 'bg-[#E7C86E]/18 text-[#F6E39C]'
+              }`}
             >
+              Total: {waterfall.totalMs >= 1000 ? `${(waterfall.totalMs / 1000).toFixed(1)}s` : `${waterfall.totalMs}ms`}
+            </span>
+          </div>
+        </div>
+
+        {/* Dedicated Unobstructed Canvas Area */}
+        <div className="relative flex-1 min-h-[265px] sm:min-h-[345px]">
+          <svg
+            key={`${lesson.id}-${step.id}-${replayNonce}-${toggleOn}`}
+            viewBox={dynamicViewBox}
+            preserveAspectRatio="xMidYMid meet"
+            className="h-full w-full select-none"
+            role="img"
+            aria-label={`${lesson.topic} - ${step.title[language]}`}
+          >
               <defs>
                 <radialGradient id="isoCenterGlow" cx="50%" cy="48%" r="55%">
                   <stop offset="0%" stopColor="rgba(231,200,110,0.14)" />
@@ -351,38 +398,141 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                   </text>
                 </g>
               )}
-            </svg>
-          )}
+          </svg>
 
-          {/* Selected Node Quick Inspector */}
-          {renderMode === 'isometric' && selectedNodeId && nodeMap[selectedNodeId] && (
-            <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 rounded-xl border border-[var(--accent-border)] bg-[#191817]/95 px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs shadow-xl backdrop-blur-xs space-y-1 max-w-[calc(100%-20px)] sm:max-w-[230px]">
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-display text-xs font-bold text-[#F5F0EA]">
-                  {nodeMap[selectedNodeId].label}
+          {/* Rich Clickable Node Inspector ("Tap Any Hardware to Learn") */}
+          {selectedNodeId && nodeMap[selectedNodeId] && (() => {
+            const node = nodeMap[selectedNodeId]
+            const roleInfo = NODE_ROLE_GUIDE[node.type]
+            const nodeState = activeSnapshot.nodeStates?.[selectedNodeId] ?? 'idle'
+            return (
+              <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-20 rounded-xl border border-[#4EC0B6]/45 bg-[#191817]/96 px-3.5 py-2.5 text-xs shadow-2xl backdrop-blur-xs space-y-2 max-w-[calc(100%-20px)] sm:max-w-[285px]">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-display text-[13px] font-bold text-[#F5F0EA]">
+                      {node.label}
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <span className="font-mono-code text-[10px] text-[#4EC0B6]">
+                        {roleInfo?.title ?? node.sublabel ?? node.type}
+                      </span>
+                      <span className="rounded bg-[#E7C86E]/18 px-1.5 py-0.5 font-mono-code text-[9.5px] uppercase text-[#F6E39C]">
+                        {nodeState}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNodeId(null)}
+                    className="rounded px-1.5 py-0.5 font-mono-code text-[10px] text-[#AAA39B] hover:bg-[#2A2623] hover:text-[#F5F0EA] cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                {roleInfo && (
+                  <>
+                    <p className="text-[11.5px] leading-relaxed text-[#D7CFC7]">
+                      {roleInfo.role[language]}
+                    </p>
+                    <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                      <div className="rounded-lg border border-[#39342F] bg-[#211F1D] px-2 py-1">
+                        <div className="font-mono-code text-[9px] uppercase text-[#968F87]">Latency</div>
+                        <div className="font-mono-code text-[10.5px] font-semibold text-[#65B995]">
+                          {roleInfo.latency}
+                        </div>
+                      </div>
+                      <div className="rounded-lg border border-[#39342F] bg-[#211F1D] px-2 py-1">
+                        <div className="font-mono-code text-[9px] uppercase text-[#968F87]">Capacity</div>
+                        <div className="font-mono-code text-[10.5px] font-semibold text-[#F6E39C] truncate">
+                          {roleInfo.throughput}
+                        </div>
+                      </div>
+                    </div>
+                    {roleInfo.refId && (
+                      <button
+                        type="button"
+                        onClick={() => openReferenceItem(roleInfo.refId!)}
+                        className="flex w-full items-center justify-center gap-1 rounded-lg border border-[#4EC0B6]/40 bg-[#4EC0B6]/15 px-2.5 py-1.5 font-mono-code text-[10.5px] font-semibold text-[#6FD8CF] hover:bg-[#4EC0B6]/25 transition cursor-pointer"
+                      >
+                        <span>Open {roleInfo.refLabel} in Reference</span>
+                        <ArrowUpRight className="h-3 w-3" />
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )
+          })()}
+
+          {/* "Predict First!" Micro-Challenge on Failure Scenario Steps */}
+          {predictChallenge && !predictDismissed && (
+            <div className="absolute bottom-2.5 right-2.5 left-2.5 sm:left-auto sm:bottom-3 sm:right-3 z-20 sm:w-[345px] rounded-xl border border-[#E7C86E]/55 bg-[#1B1917]/96 p-3 shadow-2xl backdrop-blur-xs space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#F6E39C]">
+                  <HelpCircle className="h-3.5 w-3.5 text-[#E7C86E]" />
+                  Predict First! (Active Recall)
                 </span>
                 <button
                   type="button"
-                  onClick={() => setSelectedNodeId(null)}
+                  onClick={() => setPredictDismissed(true)}
                   className="font-mono-code text-[10px] text-[#AAA39B] hover:text-[#F5F0EA] cursor-pointer"
                 >
-                  ✕
+                  Skip →
                 </button>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono-code text-[10px] text-[#F6E39C]">
-                  {nodeMap[selectedNodeId].sublabel ?? nodeMap[selectedNodeId].type}
-                </span>
-                <span className="rounded bg-[#E7C86E]/18 px-1.5 py-0.5 font-mono-code text-[9.5px] uppercase text-[#F6E39C]">
-                  {activeSnapshot.nodeStates?.[selectedNodeId] ?? 'idle'}
-                </span>
+              <div className="text-xs font-semibold text-[#F5F0EA] leading-snug">
+                {predictChallenge.question[language]}
               </div>
+              <div className="space-y-1">
+                {predictChallenge.options[language].map((opt, idx) => {
+                  const answered = predictPicked !== null
+                  const isPicked = predictPicked === idx
+                  const isCorrect = idx === predictChallenge.correctIndex
+                  let cls =
+                    'border-[#39342F] bg-[#25211F] text-[#D7CFC7] hover:border-[#E7C86E]'
+                  if (answered) {
+                    if (isCorrect) cls = 'border-[#65B995]/70 bg-[#65B995]/18 text-[#F5F0EA]'
+                    else if (isPicked) cls = 'border-[#E16C66]/70 bg-[#E16C66]/18 text-[#F5F0EA]'
+                  }
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={answered}
+                      onClick={() => setPredictPicked(idx)}
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition cursor-pointer disabled:cursor-default ${cls}`}
+                    >
+                      <span>{opt}</span>
+                      {answered && isCorrect && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#65B995]" />}
+                      {answered && isPicked && !isCorrect && <XCircle className="h-3.5 w-3.5 shrink-0 text-[#E16C66]" />}
+                    </button>
+                  )
+                })}
+              </div>
+              {predictPicked !== null && (
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#39342F]">
+                  <p className="text-[11px] text-[#8CE0BD] leading-snug flex-1">
+                    {predictChallenge.feedback[language]}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPredictDismissed(true)
+                      onReplay()
+                    }}
+                    className="shrink-0 rounded-md bg-[#E7C86E] px-2.5 py-1 font-mono-code text-[10px] font-bold text-[#191817] hover:bg-[#F2D682] cursor-pointer"
+                  >
+                    Reveal ✓
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
 
-        {/* Dedicated Bottom Highlighted Visual Action Banner + Playback Controls (Never overlaps canvas nodes) */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--accent-primary)]/30 bg-[#231F14]/95 px-3 py-2 sm:px-3.5">
+        {/* Slim Bottom Visual Action Banner + Compact Controls */}
+        <div className="flex items-center justify-between gap-2 border-t border-[var(--accent-primary)]/25 bg-[#231F14]/95 px-2.5 py-1.5 sm:px-3">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${lesson.id}-${step.id}-${toggleOn}-caption`}
@@ -390,40 +540,40 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 4 }}
               transition={{ duration: 0.2 }}
-              className="flex flex-1 items-start sm:items-center gap-2 min-w-[200px] border-l-3 border-l-[var(--accent-primary)] pl-2.5"
+              className="flex flex-1 items-center gap-2 min-w-0 border-l-2 border-l-[var(--accent-primary)] pl-2"
             >
-              <span className="mt-0.5 sm:mt-0 flex h-5.5 w-5.5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-md bg-[var(--accent-primary)]/20 text-[#F6E39C]">
-                <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <span className="hidden sm:flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--accent-primary)]/20 text-[#F6E39C]">
+                <Sparkles className="h-3 w-3" />
               </span>
               <div className="min-w-0 leading-snug">
                 <span className="mr-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[#F6E39C]">
-                  Step {step.stepNumber} · Action:
+                  Step {step.stepNumber}:
                 </span>
-                <span className="text-[12.5px] sm:text-sm font-semibold text-[#F5F0EA]">
+                <span className="text-[11.5px] sm:text-xs font-medium text-[#F5F0EA]">
                   {activeSnapshot.visualCaption[language]}
                 </span>
               </div>
             </motion.div>
           </AnimatePresence>
 
-          <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[#191817]/90 p-1 shrink-0 ml-auto">
+          <div className="inline-flex items-center gap-0.5 rounded-md border border-[#39342F] bg-[#191817]/95 p-0.5 shrink-0">
             <button
               type="button"
               onClick={onTogglePlay}
-              className="flex h-7 w-7 items-center justify-center rounded text-[var(--text-main)] hover:bg-[var(--bg-card)] cursor-pointer"
+              className="flex h-6.5 w-6.5 items-center justify-center rounded text-[#F5F0EA] hover:bg-[#2D2825] cursor-pointer transition"
               title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
               aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
             >
-              {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
             </button>
             <button
               type="button"
               onClick={onReplay}
-              className="flex h-7 w-7 items-center justify-center rounded text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-main)] cursor-pointer"
+              className="flex h-6.5 w-6.5 items-center justify-center rounded text-[#C7C0B8] hover:bg-[#2D2825] hover:text-[#F5F0EA] cursor-pointer transition"
               title="Replay (R)"
               aria-label="Replay step"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3 w-3" />
             </button>
             <button
               type="button"
@@ -431,7 +581,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
                 const idx = SPEEDS.indexOf(playbackSpeed)
                 onSpeedChange(SPEEDS[(idx + 1) % SPEEDS.length])
               }}
-              className="rounded px-2 py-0.5 font-mono-code text-[11px] font-semibold text-[var(--accent-light)] hover:bg-[var(--bg-card)] cursor-pointer"
+              className="rounded px-1.5 py-0.5 font-mono-code text-[10.5px] font-semibold text-[#F6E39C] hover:bg-[#2D2825] cursor-pointer transition"
               title="Change playback speed"
             >
               {playbackSpeed}x
