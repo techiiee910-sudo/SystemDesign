@@ -7,6 +7,7 @@ import { ExplanationPanel } from './components/ExplanationPanel'
 import { LessonCard } from './components/LessonCard'
 import { LessonPlayer } from './components/LessonPlayer'
 import { Navbar } from './components/Navbar'
+import { ProductTour } from './components/ProductTour'
 import { CHAPTER_GROUPS } from './data/chapters'
 import { ALL_LESSONS, getLessonById } from './data/lessons'
 import { useLabStore } from './store/useLabStore'
@@ -75,6 +76,38 @@ export const App: React.FC = () => {
   } = useLabStore()
 
   const [chapterFilter, setChapterFilter] = useState<string>('all')
+  const [tourOpen, setTourOpen] = useState<boolean>(false)
+
+  // Auto-open the spotlight walkthrough tour once for first-time visitors in Visual Lab
+  useEffect(() => {
+    if (activeSection !== 'lab') return
+    try {
+      if (localStorage.getItem('sdv_tour_seen_v1') === '1') return
+    } catch {
+      return
+    }
+    const timer = window.setTimeout(() => {
+      setTourOpen(true)
+    }, 650)
+    return () => window.clearTimeout(timer)
+  }, [activeSection])
+
+  const handleCloseTour = useCallback(() => {
+    try {
+      localStorage.setItem('sdv_tour_seen_v1', '1')
+    } catch {
+      // ignore storage errors
+    }
+    setTourOpen(false)
+  }, [])
+
+  const handleStartTour = useCallback(() => {
+    if (activeSection !== 'lab') {
+      setActiveSection('lab')
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.setTimeout(() => setTourOpen(true), 120)
+  }, [activeSection, setActiveSection])
 
   // Lock page-level pinch-to-zoom on mobile/tablet everywhere EXCEPT inside [data-stage-zoom="true"]
   useEffect(() => {
@@ -171,7 +204,7 @@ export const App: React.FC = () => {
         <>
           {/* FULL-SCREEN 100dvh HERO WORKBENCH (Navbar + Interactive Stage + Explanation + Step Player) */}
           <div className="flex flex-col lg:h-dvh lg:min-h-[600px] lg:overflow-hidden">
-            <Navbar onOpenSearch={() => setSearchOpen(true)} />
+            <Navbar onOpenSearch={() => setSearchOpen(true)} onStartTour={handleStartTour} />
 
             <section className="flex flex-1 flex-col lg:flex-row min-h-0 lg:overflow-hidden">
               {/* LEFT SIDEBAR: Fixed Desktop Course Navigation + Mobile Drawer */}
@@ -241,7 +274,7 @@ export const App: React.FC = () => {
           />
         </>
       ) : (
-        <Navbar onOpenSearch={() => setSearchOpen(true)} />
+        <Navbar onOpenSearch={() => setSearchOpen(true)} onStartTour={handleStartTour} />
       )}
 
       {/* 30 LESSONS CATALOG VIEW */}
@@ -375,6 +408,12 @@ export const App: React.FC = () => {
           />
         </Suspense>
       )}
+
+      <ProductTour
+        open={tourOpen}
+        language={language}
+        onClose={handleCloseTour}
+      />
     </div>
   )
 }

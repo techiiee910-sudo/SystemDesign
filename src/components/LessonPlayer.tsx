@@ -78,7 +78,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-2 md:border-none md:bg-transparent md:px-3 md:pb-3 md:pt-1">
       {/* MOBILE SINGLE-ROW SEGMENTED STEP TRACK + PREV/NEXT */}
       <LayoutGroup id={`steps-mobile-${lesson.id}`}>
-        <div className="flex md:hidden items-center gap-2">
+        <div data-tour="step-controls" className="flex md:hidden items-center gap-2">
           <div className="grid flex-1 grid-cols-7 gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-1 shadow-xs">
             {steps.map((s, idx) => {
               const isActive = idx === currentStepIndex
@@ -133,7 +133,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       </LayoutGroup>
 
       {/* DESKTOP / TABLET FULL PLAYER BAR */}
-      <div className="hidden md:flex rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3.5 py-2.5 shadow-md flex-wrap items-center justify-between gap-3">
+      <div
+        data-tour="step-controls"
+        className="hidden md:flex rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-3.5 py-2.5 shadow-md flex-wrap items-center justify-between gap-3"
+      >
         {/* LEFT: Lesson badge + Title */}
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] dark:border-[#63532B] dark:bg-[#2C2617]">

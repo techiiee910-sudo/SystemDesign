@@ -3,6 +3,7 @@ import {
   BookOpen,
   Braces,
   ChevronDown,
+  Compass,
   Flame,
   Globe,
   Languages,
@@ -23,12 +24,14 @@ import { useLabStore } from '../store/useLabStore'
 
 interface NavbarProps {
   onOpenSearch: () => void
+  onStartTour?: () => void
 }
 
 type TopNavTab = 'lab' | 'lessons' | 'prep' | 'about' | 'pricing'
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenSearch,
+  onStartTour,
 }) => {
   const {
     theme,
@@ -130,6 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
               <button
                 type="button"
+                data-tour="interview-prep"
                 onClick={() => handleTopNav('prep')}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[13px] font-medium transition cursor-pointer ${
                   activeSection === 'prep'
@@ -166,7 +170,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               {userName ? (
-                <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs shadow-xs">
+                <div
+                  data-tour="profile-btn"
+                  className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs shadow-xs"
+                >
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--signal-success-bg)] text-[10px] font-extrabold text-[var(--signal-success)]">
                     {userName.trim()[0]?.toUpperCase() || 'U'}
                   </span>
@@ -186,6 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               ) : (
                 <button
                   type="button"
+                  data-tour="profile-btn"
                   onClick={() => setAuthModalOpen(true)}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] shadow-xs transition hover:border-[var(--accent-primary)] hover:bg-[#F3E9CF] dark:hover:bg-[#38301D] active:scale-[0.98] cursor-pointer whitespace-nowrap"
                 >
@@ -211,6 +219,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   key={tab}
                   type="button"
+                  data-tour={tab === 'prep' ? 'interview-prep' : undefined}
                   onClick={() => handleTopNav(tab)}
                   className={`inline-flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11.5px] transition cursor-pointer whitespace-nowrap ${
                     isActive
@@ -233,6 +242,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Toolbar Left: Lessons & Course Drawer Button */}
           <button
             type="button"
+            data-tour="lessons-nav"
             onClick={() => setMobileLessonsOpen(true)}
             className="inline-flex md:hidden h-9 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] pl-1.5 pr-2.5 text-xs font-bold text-[var(--text-main)] shadow-xs hover:border-[var(--accent-primary)] active:scale-[0.97] transition cursor-pointer"
             aria-label="Open 30 lessons menu"
@@ -246,12 +256,27 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          {/* Mobile Toolbar Right: Unified Search + Language + Theme Pill Dock */}
+          {/* Mobile Toolbar Right: Tour + Search + Language + Theme Pill Dock */}
           <div className="inline-flex md:hidden items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-0.5 shadow-xs ml-auto">
+            {onStartTour && (
+              <>
+                <button
+                  type="button"
+                  onClick={onStartTour}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--accent-light)] hover:bg-[var(--bg-panel)] transition cursor-pointer"
+                  aria-label="Start interactive app tour"
+                  title="Quick intro tour"
+                >
+                  <Compass className="h-4 w-4" />
+                </button>
+                <span className="h-4 w-px bg-[var(--border-subtle)]" />
+              </>
+            )}
+
             <button
               type="button"
               onClick={onOpenSearch}
-              className="flex h-8 w-8.5 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-panel)] hover:text-[var(--accent-light)] transition cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-panel)] hover:text-[var(--accent-light)] transition cursor-pointer"
               aria-label="Search lessons"
               title="Search topics"
             >
@@ -262,6 +287,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               type="button"
+              data-tour="language-toggle"
               onClick={() => setLanguage(language === 'en' ? 'tenglish' : 'en')}
               className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-mono-code text-[11.5px] font-bold text-[var(--text-main)] hover:bg-[var(--bg-panel)] transition cursor-pointer"
               aria-label="Toggle language"
@@ -289,7 +315,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Desktop/Tablet Left Mode Tabs */}
-          <div className="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div
+            data-tour="workspace-tools"
+            className="hidden md:flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+          >
             {(
               [
                 { id: 'lab', label: 'Tutorials', icon: BookOpen },
@@ -361,7 +390,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             {/* Language Selector Dropdown */}
-            <div className="relative shrink-0">
+            <div className="relative shrink-0" data-tour="language-toggle">
               <button
                 type="button"
                 onClick={() => setLangOpen((v) => !v)}
@@ -418,13 +447,25 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
+
+            {onStartTour && (
+              <button
+                type="button"
+                onClick={onStartTour}
+                className="inline-flex h-8.5 items-center gap-1.5 rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 text-xs font-semibold text-[var(--accent-light)] hover:border-[var(--accent-primary)] transition cursor-pointer"
+                title="Replay interactive intro tour"
+              >
+                <Compass className="h-3.5 w-3.5" />
+                <span>Tour</span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* 3. MOBILE 5-TOOL WORKSPACE GRID (All 5 visible cleanly with zero horizontal clipping) */}
         {isInsideLab && (
           <div className="md:hidden border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 py-1.5">
-            <div className="grid grid-cols-5 gap-1">
+            <div data-tour="workspace-tools" className="grid grid-cols-5 gap-1">
               {(
                 [
                   {

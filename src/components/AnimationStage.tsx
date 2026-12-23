@@ -371,6 +371,7 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
         <div
           ref={stageCanvasRef}
           data-stage-zoom="true"
+          data-tour="stage-canvas"
           className={`relative flex-1 min-h-[235px] sm:min-h-[280px] lg:min-h-0 overflow-hidden ${stageZoom > 1.02 ? 'touch-none cursor-grab active:cursor-grabbing' : 'touch-pan-y'
             }`}
         >
@@ -691,7 +692,10 @@ export const AnimationStage: React.FC<AnimationStageProps> = ({
           </AnimatePresence>
 
           {/* Unified Control Dock */}
-          <div className="flex items-center justify-between sm:justify-end lg:justify-between xl:justify-end gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/95 p-1 shadow-xs shrink-0">
+          <div
+            data-tour="stage-playback"
+            className="flex items-center justify-between sm:justify-end lg:justify-between xl:justify-end gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/95 p-1 shadow-xs shrink-0"
+          >
             {/* Primary Playback Controls */}
             <div className="flex items-center gap-0.5">
               <button
