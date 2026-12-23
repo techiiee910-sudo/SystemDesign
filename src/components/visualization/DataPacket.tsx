@@ -49,8 +49,8 @@ export const DataPacket: React.FC<DataPacketProps> = ({
     const steps = packet.bounceBack
       ? [0, 0.25, 0.55, 0.85, 0.55, 0.25, 0]
       : packet.stopNearTarget
-      ? [0, 0.25, 0.55, 0.82]
-      : [0, 0.25, 0.5, 0.75, 1]
+        ? [0, 0.25, 0.55, 0.82]
+        : [0, 0.25, 0.5, 0.75, 1]
     return steps.map((t) => evalQuadBezier(start, end, signedCurve, t))
   }, [start, end, signedCurve, packet.bounceBack, packet.stopNearTarget])
 
@@ -95,15 +95,15 @@ export const DataPacket: React.FC<DataPacketProps> = ({
       animate={
         isPlaying
           ? {
-              x: points.map((p) => p.x),
-              y: points.map((p) => p.y),
-              opacity: [0, 1, 1, 1, 0.25],
-            }
+            x: points.map((p) => p.x),
+            y: points.map((p) => p.y),
+            opacity: [0, 1, 1, 1, 0.25],
+          }
           : {
-              x: points[Math.floor(points.length / 2)].x,
-              y: points[Math.floor(points.length / 2)].y,
-              opacity: 0.95,
-            }
+            x: points[Math.floor(points.length / 2)].x,
+            y: points[Math.floor(points.length / 2)].y,
+            opacity: 0.95,
+          }
       }
       transition={{
         duration: baseDur,

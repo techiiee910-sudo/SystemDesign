@@ -91,13 +91,20 @@ export const App: React.FC = () => {
         e.preventDefault()
       }
     }
+    const onTouchEndResetX = () => {
+      if (window.innerWidth < 1024 && window.scrollX !== 0) {
+        window.scrollTo({ left: 0 })
+      }
+    }
     document.addEventListener('gesturestart', onGesture, { passive: false })
     document.addEventListener('gesturechange', onGesture, { passive: false })
     document.addEventListener('touchmove', onTouchMove, { passive: false })
+    window.addEventListener('focusout', onTouchEndResetX)
     return () => {
       document.removeEventListener('gesturestart', onGesture)
       document.removeEventListener('gesturechange', onGesture)
       document.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('focusout', onTouchEndResetX)
     }
   }, [])
 

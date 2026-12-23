@@ -84,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]/95 backdrop-blur-md">
           <div className="flex h-[52px] sm:h-[54px] items-center justify-between gap-2 px-3 sm:px-5">
             {/* Left: Brand Logo */}
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex flex-1 items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setActiveSection('lab')}
@@ -422,19 +422,82 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </div>
         </div>
+
+        {/* 3. MOBILE SEPARATE 5-TOOL WORKSPACE BAR (Tutorials · Playground · Exercises · Reference · Flashcards) */}
+        {isInsideLab && (
+          <div className="md:hidden border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 py-1.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {(
+                [
+                  { id: 'lab', label: 'Tutorials', icon: BookOpen, tone: 'text-[var(--accent-light)]' },
+                  { id: 'playground', label: 'Playground', icon: Play, tone: 'text-[var(--signal-response)]' },
+                  { id: 'exercises', label: 'Exercises', icon: Braces, tone: 'text-[#4EA6D6]' },
+                  { id: 'reference', label: 'Reference', icon: Layers, tone: 'text-[var(--signal-success)]' },
+                  { id: 'flashcards', label: 'Flashcards', icon: Zap, tone: 'text-[#AD8DF0]' },
+                ] as const
+              ).map(({ id, label, icon: Icon, tone }) => {
+                const active = activeSection === id
+                const isFlashcards = id === 'flashcards'
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveSection(id)}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] transition cursor-pointer ${
+                      isFlashcards
+                        ? active
+                          ? 'border border-[#6949B8] bg-[#6949B8] text-white font-bold dark:border-[#D4C2F8] dark:bg-[#AD8DF0] dark:text-[#191817] shadow-xs'
+                          : 'border border-[#6949B8]/40 bg-[#6949B8]/10 text-[#53359E] font-semibold dark:border-[#AD8DF0]/45 dark:bg-[#AD8DF0]/14 dark:text-[#DFD0FC]'
+                        : active
+                        ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] font-bold dark:bg-[#302918] dark:text-[#F5F0EA] shadow-xs'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] font-medium text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    <Icon
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        isFlashcards
+                          ? active
+                            ? 'text-white dark:text-[#191817]'
+                            : 'text-[#6949B8] dark:text-[#AD8DF0]'
+                          : active
+                          ? tone
+                          : 'text-[var(--text-muted)]'
+                      }`}
+                    />
+                    <span className="whitespace-nowrap">{label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Sign in Modal */}
       {authModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xl">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              ;(document.activeElement as HTMLElement | null)?.blur()
+              signInDemoGoogle(
+                demoName.trim() || 'Learner',
+                demoEmail.trim() || 'learner@demo.dev'
+              )
+              setAuthModalOpen(false)
+            }}
+            className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xl"
+          >
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-display text-base font-bold text-[var(--text-main)]">
                 Sync Lab Progress
               </h3>
               <button
                 type="button"
-                onClick={() => setAuthModalOpen(false)}
+                onClick={() => {
+                  ;(document.activeElement as HTMLElement | null)?.blur()
+                  setAuthModalOpen(false)
+                }}
                 className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -452,7 +515,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="text"
                   value={demoName}
                   onChange={(e) => setDemoName(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-1.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent-primary)]"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-2 text-base sm:text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent-primary)]"
                 />
               </div>
               <div>
@@ -463,33 +526,29 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="email"
                   value={demoEmail}
                   onChange={(e) => setDemoEmail(e.target.value)}
-                  className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-1.5 text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent-primary)]"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 py-2 text-base sm:text-sm text-[var(--text-main)] outline-none focus:border-[var(--accent-primary)]"
                 />
               </div>
             </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setAuthModalOpen(false)}
-                className="rounded-md border border-[var(--border-subtle)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] cursor-pointer"
+                onClick={() => {
+                  ;(document.activeElement as HTMLElement | null)?.blur()
+                  setAuthModalOpen(false)
+                }}
+                className="rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] cursor-pointer"
               >
                 Cancel
               </button>
               <button
-                type="button"
-                onClick={() => {
-                  signInDemoGoogle(
-                    demoName.trim() || 'Learner',
-                    demoEmail.trim() || 'learner@demo.dev'
-                  )
-                  setAuthModalOpen(false)
-                }}
-                className="rounded-md bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-semibold text-[#191817] hover:bg-[var(--accent-primary-hover)] cursor-pointer"
+                type="submit"
+                className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-[#191817] hover:bg-[var(--accent-primary-hover)] cursor-pointer"
               >
                 Continue
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </>

@@ -298,9 +298,19 @@ a {
 
 @media (max-width: 1023px) {
   html,
-  body {
+  body,
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
     touch-action: pan-y;
     -webkit-text-size-adjust: 100%;
     overscroll-behavior-x: none;
+  }
+
+  /* Prevent iOS Safari auto-zoom when tapping any input/textarea/select */
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
   }
 }

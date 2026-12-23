@@ -50,19 +50,19 @@ export const NetworkConnection: React.FC<NetworkConnectionProps> = ({
     state === 'error'
       ? 'var(--stage-line-error)'
       : state === 'active'
-      ? 'var(--stage-line-active)'
-      : state === 'dimmed'
-      ? 'var(--stage-line-dimmed)'
-      : 'var(--stage-line-idle)'
+        ? 'var(--stage-line-active)'
+        : state === 'dimmed'
+          ? 'var(--stage-line-dimmed)'
+          : 'var(--stage-line-idle)'
 
   const markerEnd =
     state === 'error'
       ? 'url(#arrow-error)'
       : state === 'active'
-      ? 'url(#arrow-active)'
-      : state === 'idle'
-      ? 'url(#arrow-idle)'
-      : undefined
+        ? 'url(#arrow-active)'
+        : state === 'idle'
+          ? 'url(#arrow-idle)'
+          : undefined
 
   return (
     <g opacity={state === 'dimmed' ? 0.45 : 1}>

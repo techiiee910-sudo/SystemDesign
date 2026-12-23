@@ -44,9 +44,11 @@ export const InterviewPrepSection: React.FC<InterviewPrepSectionProps> = ({
   const handleUnlockSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (codeInput.trim().toUpperCase() === 'GANI') {
+      ;(document.activeElement as HTMLElement | null)?.blur()
       setCodeError('')
       setCodeInput('')
       unlockPrep()
+      window.scrollTo({ top: 0 })
     } else {
       setCodeError('Incorrect access code. Please enter the valid code to unlock.')
     }
@@ -100,15 +102,15 @@ export const InterviewPrepSection: React.FC<InterviewPrepSectionProps> = ({
                 <input
                   id="prep-access-code"
                   type="text"
-                  autoFocus
                   autoComplete="off"
+                  autoCapitalize="characters"
                   value={codeInput}
                   onChange={(e) => {
                     setCodeInput(e.target.value.toUpperCase())
                     if (codeError) setCodeError('')
                   }}
                   placeholder="Enter code..."
-                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-main)] pl-9 pr-3 py-2.5 font-mono-code text-sm font-bold tracking-widest text-[var(--text-main)] uppercase outline-none focus:border-[var(--accent-primary)]"
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-main)] pl-9 pr-3 py-2.5 font-mono-code text-base sm:text-sm font-bold tracking-widest text-[var(--text-main)] uppercase outline-none focus:border-[var(--accent-primary)]"
                 />
               </div>
               {codeError && (
@@ -141,7 +143,7 @@ export const InterviewPrepSection: React.FC<InterviewPrepSectionProps> = ({
   }
 
   return (
-    <section className="w-full min-h-[calc(100dvh-106px)] px-4 py-6 sm:px-6 lg:px-10 space-y-6">
+    <section className="w-full max-w-full overflow-x-hidden min-h-[calc(100dvh-106px)] px-4 py-6 sm:px-6 lg:px-10 space-y-6">
       {/* Top Header + Quick Practice Links */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
         <div className="space-y-2">
@@ -247,7 +249,7 @@ export const InterviewPrepSection: React.FC<InterviewPrepSectionProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter topics (Redis, CAP, Netflix...)"
-            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] pl-8.5 pr-3 py-2 text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-primary)]"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] pl-8.5 pr-3 py-2 text-base sm:text-xs text-[var(--text-main)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent-primary)]"
           />
         </div>
       </div>
