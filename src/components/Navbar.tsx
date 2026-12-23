@@ -14,6 +14,7 @@ import {
   Play,
   Search,
   Sun,
+  User,
   X,
   Zap,
 } from 'lucide-react'
@@ -152,8 +153,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </nav>
 
-            {/* Right: Progress (md+) + Pricing + Learner Profile */}
-            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Right: Progress (md+) + Compact Profile Action */}
+            <div className="flex items-center gap-2 shrink-0">
               <div
                 className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1 font-mono-code text-[11px] font-semibold text-[var(--accent-light)]"
                 title="Completed lessons & streak"
@@ -164,29 +165,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>{streakDays}d</span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleTopNav('pricing')}
-                className={`text-[12px] sm:text-[13px] font-medium transition cursor-pointer ${
-                  activeSection === 'pricing'
-                    ? 'text-[var(--accent-light)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
-                }`}
-              >
-                Pricing
-              </button>
-
               {userName ? (
-                <div className="flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 sm:px-2.5 py-1 text-[11.5px] sm:text-[12.5px]">
-                  <span className="h-2 w-2 rounded-full bg-[var(--signal-success)]" />
-                  <span className="max-w-[78px] sm:max-w-[96px] truncate font-medium text-[var(--text-main)]">
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs shadow-xs">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--signal-success-bg)] text-[10px] font-extrabold text-[var(--signal-success)]">
+                    {userName.trim()[0]?.toUpperCase() || 'U'}
+                  </span>
+                  <span className="max-w-[78px] sm:max-w-[96px] truncate font-semibold text-[var(--text-main)]">
                     {userName.split(' ')[0]}
                   </span>
                   <button
                     type="button"
                     onClick={signOut}
-                    className="text-[var(--text-muted)] hover:text-[var(--signal-error)] cursor-pointer"
+                    className="text-[var(--text-muted)] hover:text-[var(--signal-error)] cursor-pointer transition"
                     title="Sign out"
+                    aria-label="Sign out"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                   </button>
@@ -195,16 +187,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="inline-flex items-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11.5px] sm:text-[12.5px] font-semibold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] transition hover:border-[var(--accent-primary)] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] dark:text-[#F5F0EA] shadow-xs transition hover:border-[var(--accent-primary)] hover:bg-[#F3E9CF] dark:hover:bg-[#38301D] active:scale-[0.98] cursor-pointer whitespace-nowrap"
                 >
-                  Learner Profile
+                  <User className="h-3.5 w-3.5 text-[var(--accent-light)]" />
+                  <span>Profile</span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* Mobile Primary Nav Strip */}
-          <nav className="flex lg:hidden items-center justify-between gap-1 px-2.5 pb-2 pt-0.5 overflow-x-auto no-scrollbar">
+          {/* Mobile Primary Nav Strip (Unified Segmented Pill Bar) */}
+          <nav className="flex lg:hidden mx-2.5 mb-2 items-center justify-between gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] p-1 shadow-xs">
             {(
               [
                 ['lab', 'Visual Lab'],
@@ -219,14 +212,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={tab}
                   type="button"
                   onClick={() => handleTopNav(tab)}
-                  className={`inline-flex items-center gap-1 shrink-0 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition cursor-pointer ${
+                  className={`inline-flex flex-1 items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[11.5px] transition cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] font-semibold dark:bg-[#302918] dark:text-[#F5F0EA]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-main)]'
+                      ? 'border border-[var(--accent-border)] bg-[var(--bg-card)] text-[var(--text-main)] font-extrabold shadow-xs dark:bg-[#302918] dark:text-[#F6E39C]'
+                      : 'border border-transparent font-medium text-[var(--text-secondary)] hover:text-[var(--text-main)]'
                   }`}
                 >
                   {tab === 'prep' && !prepUnlocked && (
-                    <Lock className="h-3 w-3 text-[var(--accent-light)]" />
+                    <Lock className="h-2.5 w-2.5 shrink-0 text-[var(--accent-light)]" />
                   )}
                   <span>{label}</span>
                 </button>
@@ -236,16 +229,21 @@ export const Navbar: React.FC<NavbarProps> = ({
         </header>
 
         {/* 2. TOOLBAR – Sleek Mobile Action Dock + Full Desktop Toolbar */}
-        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)] px-3 py-2 sm:px-5 lg:min-h-[48px] flex items-center justify-between gap-2">
-          {/* Mobile Toolbar Left: Lessons & Workspace Drawer Pill */}
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-nav)]/80 px-2.5 py-2 sm:px-5 lg:min-h-[48px] flex items-center justify-between gap-2">
+          {/* Mobile Toolbar Left: Lessons & Course Drawer Button */}
           <button
             type="button"
             onClick={() => setMobileLessonsOpen(true)}
-            className="inline-flex md:hidden h-9 items-center gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 text-xs font-bold text-[var(--text-main)] dark:border-[#63532B] dark:bg-[#2C2617] shadow-xs hover:border-[var(--accent-primary)] active:scale-[0.97] transition cursor-pointer"
+            className="inline-flex md:hidden h-9 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] pl-1.5 pr-2.5 text-xs font-bold text-[var(--text-main)] shadow-xs hover:border-[var(--accent-primary)] active:scale-[0.97] transition cursor-pointer"
             aria-label="Open 30 lessons menu"
           >
-            <PanelLeftOpen className="h-4 w-4 text-[var(--accent-light)]" />
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)]">
+              <PanelLeftOpen className="h-3.5 w-3.5 text-[var(--accent-light)]" />
+            </span>
             <span>Lessons</span>
+            <span className="rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-[var(--accent-light)]">
+              30
+            </span>
           </button>
 
           {/* Mobile Toolbar Right: Unified Search + Language + Theme Pill Dock */}
@@ -423,19 +421,49 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* 3. MOBILE SEPARATE 5-TOOL WORKSPACE BAR (Tutorials · Playground · Exercises · Reference · Flashcards) */}
+        {/* 3. MOBILE 5-TOOL WORKSPACE GRID (All 5 visible cleanly with zero horizontal clipping) */}
         {isInsideLab && (
           <div className="md:hidden border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 py-1.5">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="grid grid-cols-5 gap-1">
               {(
                 [
-                  { id: 'lab', label: 'Tutorials', icon: BookOpen, tone: 'text-[var(--accent-light)]' },
-                  { id: 'playground', label: 'Playground', icon: Play, tone: 'text-[var(--signal-response)]' },
-                  { id: 'exercises', label: 'Exercises', icon: Braces, tone: 'text-[#4EA6D6]' },
-                  { id: 'reference', label: 'Reference', icon: Layers, tone: 'text-[var(--signal-success)]' },
-                  { id: 'flashcards', label: 'Flashcards', icon: Zap, tone: 'text-[#AD8DF0]' },
+                  {
+                    id: 'lab',
+                    label: 'Tutorials',
+                    icon: BookOpen,
+                    activeBox: 'border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] dark:bg-[#302918] dark:text-[#F6E39C]',
+                    iconTint: 'text-[var(--accent-light)]',
+                  },
+                  {
+                    id: 'playground',
+                    label: 'Playground',
+                    icon: Play,
+                    activeBox: 'border-[#4EC0B6]/50 bg-[var(--signal-response-bg)] text-[#145E58] dark:text-[#8CE6DE]',
+                    iconTint: 'text-[var(--signal-response)]',
+                  },
+                  {
+                    id: 'exercises',
+                    label: 'Exercises',
+                    icon: Braces,
+                    activeBox: 'border-[#4EA6D6]/50 bg-[#4EA6D6]/14 text-[#165D87] dark:text-[#8ED0F5]',
+                    iconTint: 'text-[#398EC0] dark:text-[#6EC5F2]',
+                  },
+                  {
+                    id: 'reference',
+                    label: 'Reference',
+                    icon: Layers,
+                    activeBox: 'border-[#65B995]/50 bg-[var(--signal-success-bg)] text-[#185A40] dark:text-[#9BE2C3]',
+                    iconTint: 'text-[var(--signal-success)]',
+                  },
+                  {
+                    id: 'flashcards',
+                    label: 'Flashcards',
+                    icon: Zap,
+                    activeBox: 'border-[#6949B8] bg-[#6949B8] text-white dark:border-[#D4C2F8] dark:bg-[#AD8DF0] dark:text-[#191817]',
+                    iconTint: 'text-[#6949B8] dark:text-[#AD8DF0]',
+                  },
                 ] as const
-              ).map(({ id, label, icon: Icon, tone }) => {
+              ).map(({ id, label, icon: Icon, activeBox, iconTint }) => {
                 const active = activeSection === id
                 const isFlashcards = id === 'flashcards'
                 return (
@@ -443,28 +471,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                     key={id}
                     type="button"
                     onClick={() => setActiveSection(id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] transition cursor-pointer ${
-                      isFlashcards
-                        ? active
-                          ? 'border border-[#6949B8] bg-[#6949B8] text-white font-bold dark:border-[#D4C2F8] dark:bg-[#AD8DF0] dark:text-[#191817] shadow-xs'
-                          : 'border border-[#6949B8]/40 bg-[#6949B8]/10 text-[#53359E] font-semibold dark:border-[#AD8DF0]/45 dark:bg-[#AD8DF0]/14 dark:text-[#DFD0FC]'
-                        : active
-                        ? 'border border-[var(--accent-border)] bg-[#F3E9CF] text-[#211D1B] font-bold dark:bg-[#302918] dark:text-[#F5F0EA] shadow-xs'
-                        : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] font-medium text-[var(--text-secondary)]'
+                    className={`flex flex-col items-center justify-center gap-1 rounded-xl border py-1.5 px-1 transition active:scale-[0.97] cursor-pointer ${
+                      active
+                        ? `${activeBox} font-bold shadow-xs`
+                        : isFlashcards
+                        ? 'border-[#6949B8]/35 bg-[#6949B8]/8 text-[#53359E] font-semibold dark:border-[#AD8DF0]/35 dark:bg-[#AD8DF0]/12 dark:text-[#DFD0FC]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-card)] font-medium text-[var(--text-secondary)]'
                     }`}
                   >
                     <Icon
                       className={`h-3.5 w-3.5 shrink-0 ${
-                        isFlashcards
-                          ? active
+                        active
+                          ? isFlashcards
                             ? 'text-white dark:text-[#191817]'
-                            : 'text-[#6949B8] dark:text-[#AD8DF0]'
-                          : active
-                          ? tone
-                          : 'text-[var(--text-muted)]'
+                            : iconTint
+                          : iconTint
                       }`}
                     />
-                    <span className="whitespace-nowrap">{label}</span>
+                    <span className="truncate max-w-full text-[10px] leading-none tracking-tight">
+                      {label}
+                    </span>
                   </button>
                 )
               })}
